@@ -56,7 +56,7 @@ async function handle(msg,sender){
     if(!family&&(prefs.level==='basic'||networkSites.includes(url.hostname)))return null;
     
     
-    return {...defaults,...prefs,...(sender.tab?.incognito?{sponsor:false,resume:false,speed:false,volume:false}:{}),passive:playbackSites.includes(url.hostname),picked:picked[url.hostname]||[],siteCSS:prefs.level==='fortress'?await siteRules(url.hostname):[],...(['fortress','strict','ghost'].includes(prefs.level)?{clean:true,redirects:true,popups:true}:{}),...(prefs?.student?{quiet:true,shorts:true,related:true,autoplay:true}:{}),...(prefs?.senior?{scam:true}:{}),...(family?{family:true,popups:true,redirects:true,notifications:true,scam:true}:{}),selectors:hidden[url.hostname]||[]};
+    return {...defaults,openingAds:prefs.gentle!==true,...prefs,...(sender.tab?.incognito?{sponsor:false,resume:false,speed:false,volume:false}:{}),passive:playbackSites.includes(url.hostname),picked:picked[url.hostname]||[],siteCSS:prefs.level==='fortress'?await siteRules(url.hostname):[],...(['fortress','strict','ghost'].includes(prefs.level)?{clean:true,redirects:true,popups:true}:{}),...(prefs?.student?{quiet:true,shorts:true,related:true,autoplay:true}:{}),...(prefs?.senior?{scam:true}:{}),...(family?{family:true,popups:true,redirects:true,notifications:true,scam:true}:{}),selectors:hidden[url.hostname]||[]};
   }
   if(msg.type==='record'&&['cookies','popup','redirect','skip','sponsor','notice','warnings'].includes(msg.key)){
     queue=queue.catch(()=>{}).then(async()=>{
@@ -162,7 +162,7 @@ chrome.storage.onChanged.addListener(async(changes,area)=>{
  const {prefs,networkSites,playbackSites,hidden}=changes;
  if(prefs?.newValue?.sponsor!==prefs?.oldValue?.sponsor)await session.remove('sponsorStatus');
  if(prefs||changes.family){
-  const keys=['level','scam','spam','gentle','eco','student'];
+  const keys=['level','scam','spam','gentle','openingAds','eco','student'];
   return applySettings(null,keys.some(k=>prefs?.oldValue?.[k]!==prefs?.newValue?.[k]))
  }
  for(const c of [networkSites,playbackSites])if(c){

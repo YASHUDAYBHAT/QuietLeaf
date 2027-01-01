@@ -16,7 +16,7 @@ const detectBreak=(()=>{
      !(v.duration>=3&&v.duration<=120&&v.currentTime>.05&&v.currentTime<v.duration-1)||
      root.matches('.ytp-live,.ytp-remote,.ytp-player-minimized,.vjs-live,[data-live="true"]')||
      !root.matches(yt?'.ad-interrupting':breakState)||root.querySelectorAll('video').length!==1)return;
-  const markers=root.querySelectorAll(yt?'.ytp-ad-duration-remaining,.ytp-ad-preview-text,.ytp-ad-progress-list':ottMarkers);
+  const markers=root.querySelectorAll(yt?'.ytp-ad-duration-remaining,.ytp-ad-preview-text,.ytp-ad-progress-list,.ytp-ad-simple-ad-badge':ottMarkers);
   if(!Array.from(markers).some(m=>m.getClientRects().length&&m.checkVisibility({checkOpacity:true,checkVisibilityCSS:true})))return;
   let clip=clips.get(v);
   if(!clip||clip.src!==v.currentSrc){
@@ -28,7 +28,7 @@ const detectBreak=(()=>{
    for(const ranges of [v.buffered,v.seekable]){
     let covered=false;
     for(let i=ranges.length-1;i>=0;i--){
-     if(ranges.start(i)<=v.currentTime&&ranges.end(i)>=target+.1){covered=true;break}
+     if(ranges.start(i)<=v.currentTime&&ranges.end(i)>=(content.clip?v.duration-.03:target+.1)){covered=true;break}
     }
     if(!covered)return
    }

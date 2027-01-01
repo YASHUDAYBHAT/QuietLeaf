@@ -109,7 +109,7 @@ function paintActivity(){
 for(const key of Object.keys(QL.levels))$('level').add(new Option(key[0].toUpperCase()+key.slice(1),key));
 $('level').onchange=async()=>{try{await QL.setMode($('level').value);await render();$('error').textContent='Settings applied ✓'}catch(e){fail(e);syncQuick()}};
 $('settings').onclick=()=>chrome.tabs.create({url:chrome.runtime.getURL('dashboard.html#settings')});
-const opts={quick:{cookies:'Reject optional cookies',scam:'Scam Shield',eco:'Low power'},videoOptions:{cinema:'Cinema Mode',shorts:'Hide Shorts',related:'Hide recommendations',comments:'Hide comments',volume:'Remember volume',speed:'Remember speed',gentle:'Playback compatibility',sponsor:'Skip creator sponsorships'}};
+const opts={quick:{cookies:'Reject optional cookies',scam:'Scam Shield',eco:'Low power'},videoOptions:{cinema:'Cinema Mode',shorts:'Hide Shorts',related:'Hide recommendations',comments:'Hide comments',volume:'Remember volume',speed:'Remember speed',openingAds:'Shorten buffered opening ads',gentle:'Avoid mid-roll seeking',sponsor:'Skip creator sponsorships'}};
 for(const [group,items] of Object.entries(opts))for(const [key,name] of Object.entries(items)){
  const label=document.createElement('label'),b=document.createElement('input');b.type='checkbox';b.dataset.pref=key;
  label.append(name,b);$(group).append(label);
@@ -124,7 +124,7 @@ async function syncQuick(){
  const {prefs={},family}=await chrome.storage.local.get(['prefs','family']);$('level').value=prefs.level||'balanced';
  for(const b of document.querySelectorAll('[data-pref]')){
  const k=b.dataset.pref;b.disabled=false;
- b.checked=prefs[k]??['cookies','scam','gentle','shorts','related','comments'].includes(k);
+ b.checked=prefs[k]??(k==='openingAds'?prefs.gentle!==true:['cookies','scam','gentle','shorts','related','comments'].includes(k));
  if(['shorts','related','comments'].includes(k))b.checked&&=!!(prefs.quiet||prefs.student);
  if((k==='scam'&&(family||prefs.senior))||(prefs.student&&['shorts','related'].includes(k))){b.checked=true;b.disabled=true}
  }
