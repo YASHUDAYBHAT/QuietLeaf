@@ -1,5 +1,5 @@
 (async()=>{
- const cfg=await chrome.runtime.sendMessage('config');
+ const cfg=await globalThis.qlSettings;
  if(!cfg||cfg.stream===false)return;
  const accepted=/^(skip (?:this )?(?:ad|ads|advert|advertisement|commercial)|विज्ञापन छोड़ें|विज्ञापन स्किप करें|saltar anuncio|omitir anuncio|ignorer l’annonce|werbung überspringen|pular anúncio|スキップ広告|広告をスキップ)$/iu;
  let last=-Infinity,previous=null;

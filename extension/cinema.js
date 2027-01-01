@@ -1,5 +1,5 @@
 (async()=>{
- const prefs=await chrome.runtime.sendMessage('config');if(!prefs)return;
+ const prefs=await globalThis.qlSettings;if(!prefs)return;
  const style=document.createElement('style');
  style.textContent=(prefs.cinema?'ytd-watch-flexy #secondary,ytd-watch-flexy #comments,.ytp-ce-element,.ytp-endscreen-content{display:none!important}ytd-watch-flexy #primary{max-width:100%!important}':'')+(prefs.blur?'ytd-thumbnail:not(:hover) img,yt-thumbnail-view-model:not(:hover) img{filter:blur(14px)!important}':'');
  document.documentElement.append(style);

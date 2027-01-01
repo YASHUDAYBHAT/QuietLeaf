@@ -1,4 +1,4 @@
-const quietLeafConfig = chrome.runtime.sendMessage('config').catch(()=>null);
+const quietLeafConfig = globalThis.qlSettings??=chrome.runtime.sendMessage('config').catch(()=>null);
 (async()=>{
 const send=m=>chrome.runtime.sendMessage(m).catch(()=>null);
 let c=await quietLeafConfig;

@@ -14,6 +14,8 @@ const allowed=x=>x.list!=='threat'&&x.origin===site&&x.type!=='main_frame'&&/^[a
 const match=x=>({initiatorDomains:[site],regexFilter:'^https?://'+x.host.replaceAll('.','\\.')+'[:/]',resourceTypes:[x.type]});
 const refs={
  ads:['QuietLeaf Ads','Advertising provider. Its requests may load ads or measure views.','विज्ञापन सेवा। यह विज्ञापन दिखा सकती है या व्यू गिन सकती है।'],
+ easylist:['EasyList subset','Advertising domain or YouTube ad request.','विज्ञापन अनुरोध।'],
+ easyprivacy:['EasyPrivacy subset','Third-party tracking or measurement endpoint.','ट्रैकिंग अनुरोध।'],
  light:['HaGeZi Multi LIGHT','Listed for ads, analytics, tracking or other unwanted activity. The exact purpose is unknown.','विज्ञापन, ट्रैकिंग या अन्य अवांछित गतिविधि की सूची में है। सटीक उद्देश्य अज्ञात है।'],
  threat:['HaGeZi TIF mini','A threat feed flagged this domain. It may host phishing or harmful software.','खतरे की सूची में शामिल है। यह फ़िशिंग या हानिकारक सॉफ़्टवेयर से जुड़ा हो सकता है।'],
  strict:['Strict','Social pixel or telemetry endpoint.','ट्रैकिंग सेवा।'],

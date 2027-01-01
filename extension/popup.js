@@ -15,7 +15,17 @@ async function render(){
   const data=(await chrome.storage.session.get(key))[key];
   $('matches').textContent=host&&data?data.count+' blocked request events':'';
   $('tools').disabled=!host;
-  $('state').textContent = !host?'Site unavailable':paused?'Blocking paused':'Ad blocking on';
+  const {networkSites=[],family}=await chrome.storage.local.get(['networkSites','family']);
+  const basic=networkSites.includes(host),control=$('networkOnly');
+  control.disabled=!host||!!paused||!!family;
+  control.textContent=family?'Family protection active':basic?'Restore page filtering':'Use network rules only';
+  control.title='For this exact host. Applies on your next page load.';
+  control.onclick=async()=>{
+    if(!host||family||!await unlocked())return;
+    await chrome.storage.local.set({networkSites:basic?networkSites.filter(h=>h!==host):[...networkSites,host]});
+    await render();$('error').textContent='Saved. Applies on the next page load.';
+  };
+  $('state').textContent = !host?'Site unavailable':paused?'Blocking paused':basic&&!family?'Network only':'Ad blocking on';
   $('count').textContent = 'Paused sites ('+rules.length+')';
   $('list').replaceChildren();
   for(const rule of rules){

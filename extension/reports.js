@@ -43,7 +43,7 @@
  const ids=await net.getEnabledRulesets(),active=ids.includes('ghost')?'ghost':ids.includes('strict')?'strict':'balanced';
  el('level').textContent='Active • '+active.toUpperCase();
  for(const b of document.querySelectorAll('[data-mode],[data-list]'))b.setAttribute('aria-pressed',b.dataset.mode?active===b.dataset.mode:ids.includes(b.dataset.list));
- el('health').textContent=ids.length+' active groups · '+['light','ads','extra','threat'].filter(x=>!ids.includes(x)).length+' missing core groups'
+ el('health').textContent=ids.length+' active groups · '+['light','ads','extra','threat','easylist','easyprivacy'].filter(x=>!ids.includes(x)).length+' missing core groups'
  }
  for(const b of document.querySelectorAll('[data-mode],[data-list]'))b.onclick=async()=>{
  if(!await unlocked())return;

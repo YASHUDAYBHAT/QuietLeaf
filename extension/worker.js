@@ -12,7 +12,8 @@ async function handle(msg,sender){
     const paused=rules.some(r=>r.action.type==="allowAllRequests"&&r.condition.requestDomains?.some(d=>url.hostname===d||url.hostname.endsWith('.'+d)));
     if(msg==='enabled')return !paused;
     if(paused)return null;
-    const {prefs={},hidden={},family}=await chrome.storage.local.get(['prefs','hidden','family']);
+    const {prefs={},hidden={},family,networkSites=[]}=await chrome.storage.local.get(['prefs','hidden','family','networkSites']);
+    if(!family&&networkSites.includes(url.hostname))return null;
     
     
     return {...defaults,...prefs,...(prefs.level&&prefs.level!=='balanced'?{clean:true,redirects:true,popups:true}:{}),...(prefs?.student?{quiet:true,shorts:true,related:true,autoplay:true}:{}),...(prefs?.senior?{scam:true}:{}),...(family?{family:true,popups:true,redirects:true,notifications:true,scam:true}:{}),selectors:hidden[url.hostname]||[]};
@@ -49,7 +50,7 @@ chrome.runtime.onMessage.addListener((m,s,r)=>{handle(m,s).catch(()=>null).then(
 // Only retain hostname, type and rule references for this open tab.
 // No paths, query strings or request bodies are written to storage.
 const dnr=chrome.declarativeNetRequest,session=chrome.storage.session;
-const staticIds=new Set(['ads','light','threat','extra','strict','ghost','finger','mail']);
+const staticIds=new Set(['ads','light','threat','extra','strict','ghost','finger','mail','easylist','easyprivacy']);
 let pendingCount=0, countTimer;
 let pendingAds=0,pendingPrivacy=0,pendingCompanies={};
 function bucket(s){
@@ -63,8 +64,8 @@ function counted(rule,r){
  const host=new URL(r.url).hostname;
  for(const [name,domains] of Object.entries(providers))if(domains.some(d=>host===d||host.endsWith('.'+d))){pendingCompanies[name]=(pendingCompanies[name]||0)+1;break}
 
- if(rule.rulesetId==='ads'||rule.rulesetId==='extra'&&[5,6,7].includes(rule.ruleId))pendingAds++;
- if(['strict','ghost','finger','mail'].includes(rule.rulesetId)||rule.rulesetId==='extra'&&[4,8].includes(rule.ruleId))pendingPrivacy++;
+ if(['ads','easylist'].includes(rule.rulesetId)||rule.rulesetId==='extra'&&[5,6,7].includes(rule.ruleId))pendingAds++;
+ if(['strict','ghost','finger','mail','easyprivacy'].includes(rule.rulesetId)||rule.rulesetId==='extra'&&[4,8].includes(rule.ruleId))pendingPrivacy++;
  pendingCount++;
  if(countTimer)return;
  countTimer=setTimeout(()=>{

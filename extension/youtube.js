@@ -1,4 +1,4 @@
-chrome.runtime.sendMessage('config').then(prefs=>{
+(globalThis.qlSettings??=chrome.runtime.sendMessage('config').catch(()=>null)).then(prefs=>{
   if(!prefs)return;const guard=playbackGuard(prefs);
   const style=document.createElement('style');
   style.textContent='ytd-ad-slot-renderer,ytd-promoted-sparkles-web-renderer,ytd-in-feed-ad-layout-renderer,ytd-display-ad-renderer,ytd-companion-slot-renderer,#player-ads,ytd-rich-item-renderer:has(ytd-ad-slot-renderer){display:none!important}';
