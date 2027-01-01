@@ -64,7 +64,7 @@ async function update(){
  const t=await current();site=new URL(t.url).hostname;el('site').textContent=site;
  const key='log'+tab,info=(await chrome.storage.session.get(key))[key];
  items=info?.items||[];
- el('total').textContent=info?info.count+' matched request events. First 120 unique entries shown.':'Detailed request records require the unpacked diagnostic build.';
+ el('total').textContent=info?info.count+' matched request events. First 120 unique entries shown.':'No match records in this tab. Reload after installing. Detailed records require an unpacked build.';
  explain();await saved()
 }
 async function reset(){
@@ -127,7 +127,7 @@ async function sample(){
   if(!data)continue;
   await sleep(400);
   const key='log'+tab;
-  data.requests=null;
+  data.requests=net.onRuleMatchedDebug?((await chrome.storage.session.get(key))[key]?.count||0):null;
   return data;
  }
  throw Error('Page timing unavailable. No savings calculated.');
