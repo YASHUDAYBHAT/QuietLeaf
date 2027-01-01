@@ -15,10 +15,10 @@ chrome.runtime.sendMessage('config').then(prefs=>{
     const player=document.querySelector('#movie_player.ad-showing');
     const video=player?.querySelector('video.html5-main-video');
     if(saved && (video!==saved.video || video.currentSrc!==saved.src)) restore();
-    if(!guard(player,video)){restore();return}
+    if(!guard(player,video)){restore();return false}
     if(!player)return;
     const skip=[...player.querySelectorAll('.ytp-skip-ad-button,.ytp-ad-skip-button,.ytp-ad-skip-button-modern,.ytp-ad-skip-button-container button,.ytp-skip-ad-button__text')].find(el=>!el.disabled&&el.getClientRects().length&&getComputedStyle(el).visibility==='visible');
-    if(skip && !skip.disabled && skip.getClientRects().length && getComputedStyle(skip).visibility==='visible' && performance.now()-lastClick>1000){
+    if(!document.hidden&&skip && !skip.disabled && skip.getClientRects().length && getComputedStyle(skip).visibility==='visible' && performance.now()-lastClick>1000){
       lastClick=performance.now();
       skip.click();chrome.runtime.sendMessage({type:"record",key:"skip",seconds:0}).catch(()=>{});
       return;
@@ -35,10 +35,11 @@ chrome.runtime.sendMessage('config').then(prefs=>{
   // Only poll for Skip while an ad is being shown.
   let observed, timer;
   function state(){
-    check();
     clearInterval(timer);
-    if(observed?.classList.contains('ad-showing'))timer=setInterval(check,prefs.eco?500:180);
+    if(check()===false)return;
+    if(!document.hidden&&observed?.classList.contains('ad-showing'))timer=setInterval(check,prefs.eco?500:180);
   }
+  document.addEventListener('visibilitychange',state);
   const observer=new MutationObserver(state);
   function attach(){
     const player=document.getElementById('movie_player');

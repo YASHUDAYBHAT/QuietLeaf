@@ -2,8 +2,13 @@
 function playbackGuard(prefs){
  let route,content,clip,timer,safe=false;
  const player=()=>document.getElementById('movie_player');
+ let previous,key;
+ function videoKey(){
+   if(previous!==location.href){previous=location.href;key=location.pathname+'?v='+new URL(previous).searchParams.get('v')}
+   return key;
+ }
  function reset(){
-   delete document.documentElement?.dataset.qlPlayback;clearTimeout(timer);route=location.href;content=clip=null;safe=false;
+   delete document.documentElement?.dataset.qlPlayback;clearTimeout(timer);route=videoKey();content=clip=null;safe=false;
  }
  function recover(){
    clearTimeout(timer);
@@ -13,26 +18,27 @@ function playbackGuard(prefs){
    player()?.dispatchEvent(new Event('ql-safe'));
  }
  document.addEventListener('yt-navigate-start',reset);
- document.addEventListener('yt-navigate-finish',()=>{if(route!==location.href)reset()});
- for(const name of ['playing','loadeddata','timeupdate','waiting','error','seeking']){
+ window.addEventListener('pagehide',()=>clearTimeout(timer));
+ document.addEventListener('yt-navigate-finish',()=>{if(route!==videoKey())reset()});
+ for(const name of ['playing','waiting','error','seeking',...(prefs.gentle?[]:['loadeddata','timeupdate'])]){
    document.addEventListener(name,event=>{
      const v=event.target;
      if(!v.matches?.('#movie_player video.html5-main-video'))return;
-     if(route!==location.href)reset();
+     if(route!==videoKey())reset();
      if(safe)return;
      if(name==='error')return recover();
      if(name==='waiting'||name==='seeking'){
        clearTimeout(timer);timer=setTimeout(()=>{if(!v.paused&&(v.seeking||v.readyState<3))recover()},4500);return
      }
      if(name==='playing')clearTimeout(timer);
-     if(!player()?.classList.contains('ad-showing')&&v.readyState>=2&&!v.seeking&&v.duration>180&&Number.isFinite(v.duration)&&v.currentTime>0){
+     if(!prefs.gentle&&!player()?.classList.contains('ad-showing')&&v.readyState>=2&&!v.seeking&&v.duration>180&&Number.isFinite(v.duration)&&v.currentTime>0){
        content={len:v.duration,src:v.currentSrc};clip=null
      }
    },true)
  }
  reset();
  return (p,v)=>{
-   if(route!==location.href)reset();
+   if(route!==videoKey())reset();
    if(safe)return false;
    if(!p||!v||!content||prefs.gentle||document.hidden||v.paused||v.seeking||v.readyState<2||
       !p.classList.contains('ad-interrupting')||p.matches('.ytp-live,.ytp-remote,.ytp-player-minimized')||
@@ -46,3 +52,4 @@ function playbackGuard(prefs){
    return !safe;
  }
 }
+

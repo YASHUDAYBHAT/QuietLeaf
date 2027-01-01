@@ -1,4 +1,4 @@
-const defaults={quiet:false,shorts:true,comments:true,related:true,autoplay:true,notifications:true,popups:true,redirects:true,cookies:true,sponsor:false,extras:true};
+const defaults={gentle:true,quiet:false,shorts:true,comments:true,related:true,autoplay:true,notifications:true,popups:true,redirects:true,cookies:true,sponsor:false,extras:true};
 let queue=Promise.resolve();
 async function handle(msg,sender){
   const url=new URL(sender.url);if(msg.type==='readMedia'||msg.type==='writeMedia'){mediaQueue=mediaQueue.catch(()=>{}).then(()=>media(msg,sender));return mediaQueue}

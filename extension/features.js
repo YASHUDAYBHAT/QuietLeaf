@@ -49,7 +49,7 @@ window.navigation?.addEventListener('navigate',e=>{
  }
 });
 function scan(){
- if(yt&&!c.gentle)closeNotice();
+
  if(c.redirects)for(const meta of document.querySelectorAll('meta[http-equiv="refresh" i]')){
    const dest=meta.content.match(/^\s*\d+(?:\.\d+)?\s*;\s*url\s*=\s*['"]?([^'"]+)/i);
    if(dest)try{if(new URL(dest[1],location.href).origin!==location.origin){destinations.add(new URL(dest[1],location.href).href);meta.remove();record('redirect')}}catch{}
@@ -63,18 +63,12 @@ function scan(){
 }
 let task;
 const obs=new MutationObserver(records=>{
- if((!c.cookies&&!c.redirects&&!yt)||document.hidden||task)return;
+ if((!c.cookies&&!c.redirects)||document.hidden||task)return;
  if(!records.some(r=>r.addedNodes.length&&r.addedNodes[0].nodeType===1))return;
  task=setTimeout(()=>{task=null;scan()},c.eco?5000:yt?2500:800);
 });
 obs.observe(document.documentElement,{subtree:true,childList:true});scan();
 if(!yt)return;
- // Close only an explicitly dismissible YouTube enforcement notice.
- function closeNotice(){
-   const close=document.querySelector('ytd-enforcement-message-view-model #dismiss-button button,yt-playability-error-supported-renderers #dismiss-button button');
-   if(close&&!clicked.has(close)&&close.getClientRects().length){clicked.add(close);close.click()}
- };
- if(!c.gentle)document.addEventListener('yt-popup-opened',closeNotice);
 async function lookup(video,token,attempt=0){
  if(token!==generation||!c.sponsor||video!==id||new URL(location.href).searchParams.get('v')!==video)return;
  const result=await send({type:'sponsor',id:video});
