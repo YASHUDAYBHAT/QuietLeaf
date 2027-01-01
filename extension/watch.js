@@ -4,45 +4,12 @@
   let panel, lastGood=0, movedAt=0, dismissed=false;
   function clear(){panel?.remove();panel=null;pending=null}
   let retrying=false, wasPlaying=false;
-  function canResume(goal){
-    if(!wasPlaying||document.visibilityState!=='visible'||document.fullscreenElement||
-       document.pictureInPictureElement||!Number.isFinite(goal)||goal<2||goal>=duration-2)return false;
-    if(document.querySelector('ytd-live-chat-frame, [role="dialog"][open], input[type="file"]:not(:placeholder-shown):focus'))return false;
-    for(const el of document.querySelectorAll('textarea,[contenteditable="true"],input:not([type]),input[type="text"],input[type="search"],input[type="file"]')){
-      if(el===document.activeElement)return false;
-      if(el.closest('ytd-searchbox,yt-searchbox')&&el.defaultValue===el.value)continue;
-      if((el.value??el.textContent??'').trim())return false;
-    }
-    try{
-      const key='quietleaf.retry.v1',now=Date.now();
-      const prior=JSON.parse(sessionStorage.getItem(key)||'null');
-      const count=prior?.id===id&&now-prior.start<180000?prior.count:0;
-      if(count>=3||(count&&(now-prior.time<15000||Math.abs(goal-prior.goal)<6)))return false;
-      sessionStorage.setItem(key,JSON.stringify({id,start:count?prior.start:now,count:count+1,time:now,goal}));
-      return true;
-    }catch{return false}
-  }
+  let tries=0, retryAt=0;
   function offer(goal){
-    if(retrying)return;
-    const target=new URL(location.href);
-    target.searchParams.delete('start');target.searchParams.delete('time_continue');
-    target.searchParams.set('t',Math.round(goal)+'s');target.hash='';
-    if(!target.searchParams.has('list')&&canResume(goal)){
-      retrying=true;
-      if(target.href===location.href)location.reload();else location.replace(target.href);
-      return;
-    }
-    const box=document.createElement('div');
-    box.id='quietleaf-recover';
-    box.style.cssText='position:fixed;bottom:75px;right:24px;z-index:2147483647;background:#123f36;padding:14px;border-radius:14px;color:white;font:15px system-ui;box-shadow:0 4px 16px #0004';
-    box.append('QuietLeaf - Playback stalled ');
-    for(const [text,action] of [['Reload at '+Math.floor(goal/60)+':'+String(Math.floor(goal%60)).padStart(2,'0'),()=>{
-      if(active()!==id)return;
-      if(location.href===target.href)location.reload();else location.assign(target.href);
-    }],['Dismiss',()=>{dismissed=true;clear()}]]){
-      const b=document.createElement('button');b.textContent=text;b.style.cssText='border:none;background:#aff397;color:#123f36;padding:8px;border-radius:8px;margin-left:8px;cursor:pointer';b.onclick=action;box.append(b)
-    }
-    panel=box;(document.fullscreenElement||document.body).append(box);
+    const player=document.getElementById('movie_player');
+    if(!wasPlaying||!player?.loadVideoById||tries>=3||performance.now()<retryAt||player.matches('.ytp-live,.ytp-remote')||active()!==id)return;
+    tries++;retryAt=performance.now()+20000;pending=null;
+    player.loadVideoById(id,Math.max(0,goal));
   }
   let clip=null;
   function active(){
@@ -59,7 +26,7 @@
   function check(){
     const next=active();
     if(id!==next){
-      lastGood=0;movedAt=0;dismissed=false;retrying=false;wasPlaying=false;id=next;hadContent=false;pre=false;duration=0;clear();clip=null;ad=false;
+      lastGood=0;movedAt=0;dismissed=false;retrying=false;wasPlaying=false;tries=0;retryAt=0;id=next;hadContent=false;pre=false;duration=0;clear();clip=null;ad=false;
     }
     if(!id||!/^[\w-]{11}$/.test(id))return;
     const p=document.getElementById('movie_player'),v=p?.querySelector('video.html5-main-video');
@@ -113,7 +80,7 @@
       if(e.target.matches?.('#movie_player.ad-showing video.html5-main-video'))check();
     },true);
   }
-  setInterval(check,100);
+  setInterval(()=>{if(!document.hidden||hadContent)check()},250);
  },{once:true});
 })();
 

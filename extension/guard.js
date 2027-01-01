@@ -1,5 +1,5 @@
 (() => {
- const nativeOpen=window.open, ask=window.Notification?.requestPermission;
+ let last=-Infinity;const nativeOpen=window.open, ask=window.Notification?.requestPermission;
  let config={};
  document.addEventListener('ql-options',event=>{
    if(typeof event.detail!=='string')return;
@@ -7,10 +7,10 @@
  });
  function count(key){document.dispatchEvent(new CustomEvent('ql-guard',{detail:key}))}
  window.open=function(...args){
-   if(config?.popups && !navigator.userActivation.isActive && args[0] && !['_self','_parent','_top'].includes(args[1])){
+   if(config?.popups && (!navigator.userActivation.isActive||performance.now()-last<750||config.family) && !['_self','_parent','_top'].includes(args[1])){
      count('popup');return null;
    }
-   return Reflect.apply(nativeOpen,this,args);
+   last=performance.now();return Reflect.apply(nativeOpen,this,args);
  };
  if(ask)Notification.requestPermission=function(callback){
    if(config?.quiet&&config.notifications&&Notification.permission==='default'){

@@ -14,7 +14,9 @@ const css={
 };
 function apply(){
  document.dispatchEvent(new CustomEvent('ql-options',{detail:JSON.stringify({popups:c.popups,quiet:c.quiet,notifications:c.notifications})}));
- const rules=['ins.adsbygoogle,iframe[id^="google_ads_iframe"],div[id^="div-gpt-ad-"]'];
+ const rules=['.ad-banner,.native-ad,.ad-slot,.sponsored-ad,[data-ad-slot],.outbrain-widget,.taboola-widget,ins.adsbygoogle,iframe[id^="google_ads_iframe"],div[id^="div-gpt-ad-"]'];
+ if(c.news)rules.push('.newsletter-popup,.newsletter-modal,[data-newsletter-popup]');
+ if(c.social!==false)rules.push('.fb-like,.twitter-share-button,.addthis_toolbox,.sharethis-inline-share-buttons');
  if(c.quiet){
    if(yt)for(const key in css)if(c[key])rules.push(css[key]);
    for(const selector of c.selectors)if(typeof selector==='string'&&!/[{}]/.test(selector)&&CSS.supports('selector('+selector+')'))rules.push(selector);
