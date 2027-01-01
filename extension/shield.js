@@ -30,6 +30,10 @@
      const style=document.createElement('style');style.dataset.quietleaf='india';style.textContent=selector+'{display:none!important}';(document.head||document.documentElement).append(style);
    }
  }
+ if(prefs.student&&host==='www.youtube.com'){
+ const style=document.createElement('style');style.textContent='ytd-browse[page-subtype="home"] #contents,ytd-browse[page-subtype="trending"],ytd-guide-entry-renderer:has(a[href*="/feed/trending"]){display:none!important}';
+ document.documentElement.append(style);
+ }
  if(prefs.scam===false&&!prefs.family)return;
  let warning,shown=false;
  function warn(message,next){
@@ -41,7 +45,8 @@
    box.setAttribute('role','alert');box.style.cssText='background:#123f36;color:white;font:15px/1.5 system-ui;padding:19px;border-radius:16px;box-shadow:0 6px 24px #0005;overflow-wrap:anywhere';
    const title=document.createElement('strong');title.textContent='QuietLeaf · Scam Shield';box.append(title);
    const p=document.createElement('p');p.textContent=message;box.append(p);
-   function button(label,fn){const b=document.createElement('button');b.style.cssText='font-weight:bold;padding:9px;color:#123f36;background:#aff397;border:0;border-radius:12px;cursor:pointer;margin:3px';b.textContent=label;b.onclick=e=>{if(!e.isTrusted)return;node.remove();fn?.()};box.append(b)}
+   if(prefs.senior){box.style.fontSize='21px';node.style.maxWidth='min(480px,94vw)'}
+   function button(label,fn){const b=document.createElement('button');b.style.cssText='font-weight:bold;padding:9px;color:#123f36;background:#aff397;border:0;border-radius:12px;cursor:pointer;margin:3px';if(prefs.senior)b.style.fontSize='19px';b.textContent=label;b.onclick=e=>{if(!e.isTrusted)return;node.remove();fn?.()};box.append(b)}
    button('Dismiss');
    if(next&&!prefs.family)button('Continue to site',()=>location.assign(next));
    root.append(box);document.documentElement.append(node);
@@ -68,13 +73,21 @@
  }
  let timer;const observer=new MutationObserver(records=>{if(timer||shown||document.hidden)return;
  if(!records.some(r=>r.addedNodes.length&&r.addedNodes[0].nodeType===1))return;
- timer=setTimeout(()=>{timer=null;virus();if(shown)observer.disconnect()},1800)});
+ timer=setTimeout(()=>{timer=null;virus();if(shown)observer.disconnect()},prefs.eco?4000:1800)});
  observer.observe(document.documentElement,{childList:true,subtree:true});virus();
  document.addEventListener('click',e=>{
    const a=e.target.closest?.('a[href],button');if(!a)return;
    const u=typeof a.href==='string'&&a.href?new URL(a.href):null;
+   if(prefs.india!==false&&u?.protocol==='upi:'&&u.hostname==='pay'){
+     e.preventDefault();e.stopImmediatePropagation();warn('This link requests a UPI payment. Check the recipient and amount before paying. भुगतान से पहले नाम और रकम जाँचें।',u.href);return
+   }
    if(u&&!/^https?:$/.test(u.protocol))return;
    let reason=u?risk(u.hostname):'';
+   if(prefs.india!==false){
+     const text=(a.innerText+' '+(a.closest('p,li,[role=dialog],article')?.innerText||'')).slice(0,600);
+     if(/kyc|केवाईसी|delivery|courier|parcel|डिलीवरी|job offer|नौकरी|work from home|customer care|कस्टमर केयर/i.test(text)&&/urgent|suspend|blocked|registration fee|pay now|deposit|otp|pin|तुरंत|शुल्क|भुगतान|ओटीपी/i.test(text))
+       reason='This message combines an account, parcel or job claim with pressure to pay or share a code. Verify through the official app. सावधान रहें।';
+   }
    if(/download|डाउनलोड/i.test(a.innerText||a.title||'')&&(a.closest('[data-ad],[data-sponsored="true"],.sponsored,.ad-widget')||(u&&u.hostname!==host&&/\.(exe|msi|apk|scr|bat|cmd)$/i.test(u.pathname)))){
      reason='This download control is inside sponsored content or links to an installer on another host. Check the publisher before proceeding.';
    }

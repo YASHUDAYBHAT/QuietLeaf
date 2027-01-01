@@ -1,5 +1,5 @@
-chrome.runtime.sendMessage('enabled').then(enabled=>{
-  if(!enabled) return;document.dispatchEvent(new Event('quietleaf-enabled'));
+chrome.runtime.sendMessage('config').then(prefs=>{
+  if(!prefs)return;const guard=playbackGuard(prefs);
   const style=document.createElement('style');
   style.textContent='ytd-ad-slot-renderer,ytd-promoted-sparkles-web-renderer,ytd-in-feed-ad-layout-renderer,ytd-display-ad-renderer,ytd-companion-slot-renderer,#player-ads,ytd-rich-item-renderer:has(ytd-ad-slot-renderer){display:none!important}';
   (document.head||document.documentElement).append(style);
@@ -15,11 +15,12 @@ chrome.runtime.sendMessage('enabled').then(enabled=>{
     const player=document.querySelector('#movie_player.ad-showing');
     const video=player?.querySelector('video.html5-main-video');
     if(saved && (video!==saved.video || video.currentSrc!==saved.src)) restore();
-    if(!player) return;
+    if(!guard(player,video)){restore();return}
+    if(!player)return;
     const skip=[...player.querySelectorAll('.ytp-skip-ad-button,.ytp-ad-skip-button,.ytp-ad-skip-button-modern,.ytp-ad-skip-button-container button,.ytp-skip-ad-button__text')].find(el=>!el.disabled&&el.getClientRects().length&&getComputedStyle(el).visibility==='visible');
     if(skip && !skip.disabled && skip.getClientRects().length && getComputedStyle(skip).visibility==='visible' && performance.now()-lastClick>1000){
       lastClick=performance.now();
-      skip.click();
+      skip.click();chrome.runtime.sendMessage({type:"record",key:"skip",seconds:0}).catch(()=>{});
       return;
     }
     // Mute marked ads without shortening the time available to load content.
@@ -36,7 +37,7 @@ chrome.runtime.sendMessage('enabled').then(enabled=>{
   function state(){
     check();
     clearInterval(timer);
-    if(observed?.classList.contains('ad-showing'))timer=setInterval(check,250);
+    if(observed?.classList.contains('ad-showing'))timer=setInterval(check,prefs.eco?500:180);
   }
   const observer=new MutationObserver(state);
   function attach(){
@@ -54,6 +55,7 @@ chrome.runtime.sendMessage('enabled').then(enabled=>{
   document.addEventListener('yt-navigate-start',restore);
   document.addEventListener('loadstart',event=>{if(event.target===saved?.video)restore()},true);
   window.addEventListener('pageshow',check);
+  document.addEventListener('ql-safe',()=>{restore();clearInterval(timer)},true);
   check();
 }).catch(()=>{});
 

@@ -10,7 +10,7 @@ async function handle(msg,sender){
     const {prefs={},hidden={},family}=await chrome.storage.local.get(['prefs','hidden','family']);
     
     
-    return {...defaults,...prefs,...(family?{family:true,popups:true,redirects:true,notifications:true,scam:true}:{}),selectors:hidden[url.hostname]||[]};
+    return {...defaults,...prefs,...(prefs?.student?{quiet:true,shorts:true,related:true,autoplay:true}:{}),...(prefs?.senior?{scam:true}:{}),...(family?{family:true,popups:true,redirects:true,notifications:true,scam:true}:{}),selectors:hidden[url.hostname]||[]};
   }
   if(msg.type==='record'&&['cookies','popup','redirect','skip','sponsor','notice'].includes(msg.key)){
     queue=queue.catch(()=>{}).then(async()=>{

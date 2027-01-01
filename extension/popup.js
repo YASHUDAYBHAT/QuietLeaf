@@ -60,3 +60,14 @@ $('tools').onclick=async()=>{
  await chrome.tabs.create({url:chrome.runtime.getURL('tools.html#'+tab.id)});
 };
 
+
+(async()=>{
+ const [tab]=await chrome.tabs.query({active:true,currentWindow:true});
+ if(!tab?.id)return;
+ const status=await chrome.tabs.sendMessage(tab.id,'compatibilityStatus').catch(()=>null);
+ if(!status?.popup&&!status?.video)return;
+ const banner=document.createElement('p');
+ banner.setAttribute('role','status');
+ banner.textContent=status.video?'Playback stalled. Automatic ad controls paused for this video.':'A popup was blocked recently. If sign-in or checkout failed, try Fix My Page before pausing protection.';
+ $('host').after(banner);
+})();
