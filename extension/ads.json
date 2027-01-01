@@ -795,5 +795,41 @@
         "youtube-nocookie.com"
       ]
     }
+  },
+  {
+    "id": 31,
+    "priority": 1,
+    "action": {
+      "type": "block"
+    },
+    "condition": {
+      "regexFilter": "^https://[^/?#]+/(?:[^?#]*/)?(?:pre|mid|post)roll/(?:vast|vmap)(?:[.]xml)?(?:[?]|$)",
+      "domainType": "thirdParty",
+      "resourceTypes": [
+        "xmlhttprequest"
+      ],
+      "excludedInitiatorDomains": [
+        "youtube.com",
+        "youtube-nocookie.com"
+      ]
+    }
+  },
+  {
+    "id": 32,
+    "priority": 1,
+    "action": {
+      "type": "block"
+    },
+    "condition": {
+      "regexFilter": "^https://[^/?#]+/(?:[^?#]*/)?(?:vast|vmap)/adtag(?:[.]xml)?(?:[?]|$)",
+      "domainType": "thirdParty",
+      "resourceTypes": [
+        "xmlhttprequest"
+      ],
+      "excludedInitiatorDomains": [
+        "youtube.com",
+        "youtube-nocookie.com"
+      ]
+    }
   }
 ]

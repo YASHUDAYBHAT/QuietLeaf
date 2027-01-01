@@ -38,6 +38,15 @@ async function handle(msg,sender){
     queue=queue.catch(()=>{}).then(()=>chrome.storage.local.remove('stats'));
     return queue;
   }
+  if(msg==='frameControl'){
+    if(!sender.tab?.url||!/^https?:/.test(sender.tab.url)||url.protocol!=='https:')return false;
+    const hosts=[url.hostname,new URL(sender.tab.url).hostname];
+    const [rules,{prefs={},networkSites=[],playbackSites=[]}]=await Promise.all([
+      chrome.declarativeNetRequest.getDynamicRules(),chrome.storage.local.get(['prefs','networkSites','playbackSites'])]);
+    if(prefs.level==='basic'||prefs.stream===false||prefs.disabled)return false;
+    return !hosts.some(host=>networkSites.includes(host)||playbackSites.includes(host)||
+      rules.some(r=>r.action.type==='allowAllRequests'&&r.condition.requestDomains?.some(d=>host===d||host.endsWith('.'+d))));
+  }
   if(msg==='enabled'||msg==='config'){
     const rules=await chrome.declarativeNetRequest.getDynamicRules();
     const paused=rules.some(r=>r.action.type==="allowAllRequests"&&r.condition.requestDomains?.some(d=>url.hostname===d||url.hostname.endsWith('.'+d)));
@@ -144,7 +153,8 @@ async function applySettings(domains,refresh,sub=false){
   if(!t.url||t.discarded||t.pendingUrl)return;
   const host=new URL(t.url).hostname;
   if(domains&&!domains.some(h=>host===h||sub&&host.endsWith('.'+h)))return;
-  await chrome.tabs.sendMessage(t.id,{type:'smartApply',url:t.url,refresh,auto:prefs.autoRefresh!==false},{frameId:0}).catch(()=>{});
+  await chrome.tabs.sendMessage(t.id,{type:'recheckPlayer'}).catch(()=>{});
+    await chrome.tabs.sendMessage(t.id,{type:'smartApply',url:t.url,refresh,auto:prefs.autoRefresh!==false},{frameId:0}).catch(()=>{});
  }))
 }
 chrome.storage.onChanged.addListener(async(changes,area)=>{

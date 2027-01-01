@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "QuietLeaf Ad Blocker",
-  "version": "9.2.3",
+  "version": "9.2.4",
   "description": "Local request filtering, scam warnings, YouTube controls and site-specific troubleshooting.",
   "icons": {
     "16": "leaf16.png",
@@ -97,7 +97,10 @@
         "youtube.js",
         "cinema.js"
       ],
-      "run_at": "document_start"
+      "run_at": "document_start",
+      "exclude_matches": [
+        "https://www.youtube.com/embed/*"
+      ]
     },
     {
       "matches": [
@@ -171,7 +174,13 @@
         "breaks.js",
         "stream.js"
       ],
-      "run_at": "document_idle"
+      "run_at": "document_idle",
+      "exclude_matches": [
+        "https://player.vimeo.com/video/*",
+        "https://www.dailymotion.com/embed/video/*",
+        "https://geo.dailymotion.com/player/*",
+        "https://player.twitch.tv/*"
+      ]
     },
     {
       "matches": [
@@ -204,6 +213,23 @@
         "placements.js"
       ],
       "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "https://www.youtube.com/embed/*",
+        "https://www.youtube-nocookie.com/embed/*",
+        "https://m.youtube.com/watch*",
+        "https://player.vimeo.com/video/*",
+        "https://www.dailymotion.com/embed/video/*",
+        "https://geo.dailymotion.com/player/*",
+        "https://player.twitch.tv/*"
+      ],
+      "js": [
+        "skip.js",
+        "embed.js"
+      ],
+      "run_at": "document_start",
+      "all_frames": true
     }
   ],
   "minimum_chrome_version": "120",
@@ -215,7 +241,7 @@
   "content_security_policy": {
     "extension_pages": "script-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'; connect-src 'self' https://sponsor.ajay.app https://easylist.to"
   },
-  "version_name": "9.2 RC1",
+  "version_name": "9.2.4",
   "optional_permissions": [
     "browsingData"
   ]

@@ -19,13 +19,16 @@
     const video=player?.querySelector('video.html5-main-video');
     if(saved && (video!==saved.video || video.currentSrc!==saved.src)) restore();
     if(!player)return;
-    if(trySkip(player,true))return;
+    if(trySkip(player,true)){restore();return}
+    const indicator=player.querySelector('.ytp-ad-duration-remaining,.ytp-ad-text.ytp-ad-preview-text,.ytp-ad-player-overlay-layout');
+    const visible=indicator?.getClientRects().length&&indicator.checkVisibility({checkOpacity:true,checkVisibilityCSS:true});
+    if(saved&&!visible)restore();
     if(!guard(player,video)){restore();return false}
     // Mute marked ads without shortening the time available to load content.
-    // The mute fallback never seeks, forces playback, hide the video, or block media segments.
+    // The mute fallback never seeks, forces playback, hides the video, or blocks media segments.
     if(!video || saved || video.paused || video.readyState<2 ||
        !Number.isFinite(video.duration) ||
-       !player.querySelector('.ytp-ad-duration-remaining,.ytp-ad-text.ytp-ad-preview-text,.ytp-ad-player-overlay-layout')?.getClientRects().length) return;
+       !visible) return;
     saved={video,src:video.currentSrc,muted:video.muted};
     video.muted=true;
     
