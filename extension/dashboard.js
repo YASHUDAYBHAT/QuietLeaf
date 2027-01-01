@@ -15,7 +15,7 @@ async function refresh(){
  for(const input of document.querySelectorAll('label input'))input.checked=(['strict','ghost','fortress'].includes(prefs.level)&&['popups','redirects','clean'].includes(input.id))?true:prefs[input.id]??(input.id==='openingAds'?prefs.gentle!==true:!['streamSeek','quiet','sponsor','news','cinema','blur','spam','volume','speed','resume','eco','senior','student'].includes(input.id));
  document.body.classList.toggle('large',!!prefs.senior);
  $('#numbers').replaceChildren();
- for(const [label,value] of [['Skip clicks',stats.skip],['Sponsor skips',stats.sponsor],['Cookie rejects',stats.cookies],['Popup blocks',stats.popup],['Prompt dismissals',stats.notice],['Scam warnings',stats.warnings]]){
+ for(const [label,value] of [['Requests blocked',stats.network],['Skip clicks',stats.skip],['Sponsor skips',stats.sponsor],['Cookie rejects',stats.cookies],['Popup blocks',stats.popup],['Prompt dismissals',stats.notice],['Scam warnings',stats.warnings],['Ad rule hits',stats.ads],['Privacy rule hits',stats.privacy]]){
  const div=document.createElement('div'),b=document.createElement('strong');b.textContent=(value||0).toLocaleString();div.append(b,label);$('#numbers').append(div)}
  $('#saved').replaceChildren();
  for(const [host,list] of Object.entries(hidden)){const b=document.createElement('button');b.textContent=host;b.onclick=()=>{$('#host').value=host;$('#css').value=list.join('\n')};$('#saved').append(b)}
