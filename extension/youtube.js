@@ -1,0 +1,43 @@
+chrome.runtime.sendMessage('enabled').then(enabled=>{
+  if(!enabled) return;document.dispatchEvent(new Event('quietleaf-enabled'));
+  const style=document.createElement('style');
+  style.textContent='ytd-ad-slot-renderer,ytd-promoted-sparkles-web-renderer,ytd-in-feed-ad-layout-renderer,ytd-display-ad-renderer,ytd-companion-slot-renderer,#player-ads,ytd-rich-item-renderer:has(ytd-ad-slot-renderer){display:none!important}';
+  (document.head||document.documentElement).append(style);
+  let saved, lastClick=-Infinity;
+  function restore(){
+    if(!saved) return;
+    const {video,muted}=saved;
+    saved=null;
+    
+    if(video.muted) video.muted=muted;
+  }
+  function check(){
+    const player=document.querySelector('#movie_player.ad-showing');
+    const video=player?.querySelector('video.html5-main-video');
+    if(saved && (video!==saved.video || video.currentSrc!==saved.src)) restore();
+    if(!player) return;
+    const skip=player.querySelector('.ytp-skip-ad-button,.ytp-ad-skip-button,.ytp-ad-skip-button-modern');
+    if(skip && !skip.disabled && skip.getClientRects().length && getComputedStyle(skip).visibility==='visible' && performance.now()-lastClick>1000){
+      lastClick=performance.now();
+      skip.click();
+      return;
+    }
+    // Mute marked ads without shortening the time available to load content.
+    // Never seek, force playback, hide the video, or block media segments.
+    if(!video || saved || video.paused || video.readyState<2 ||
+       !Number.isFinite(video.duration) ||
+       !player.querySelector('.ytp-ad-duration-remaining,.ytp-ad-text.ytp-ad-preview-text,.ytp-ad-player-overlay-layout')?.getClientRects().length) return;
+    saved={video,src:video.currentSrc,muted:video.muted};
+    video.muted=true;
+    
+  }
+  setInterval(check,200);
+  window.addEventListener('pagehide',restore);
+  document.addEventListener('yt-navigate-start',restore);
+  document.addEventListener('loadstart',event=>{if(event.target===saved?.video)restore()},true);
+  window.addEventListener('pageshow',check);
+  check();
+}).catch(()=>{});
+
+
+

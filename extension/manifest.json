@@ -1,1 +1,58 @@
-{"manifest_version":3,"name":"QuietLeaf Ad Blocker","version":"1.0.0","description":"Block requests to common advertising networks and pause blocking on sites you choose.","icons":{"16":"leaf16.png","32":"leaf32.png","48":"leaf48.png","128":"leaf128.png"},"action":{"default_popup":"popup.html","default_icon":{"16":"leaf16.png","32":"leaf32.png","48":"leaf48.png","128":"leaf128.png"}},"permissions":["declarativeNetRequest","activeTab"],"declarative_net_request":{"rule_resources":[{"id":"ads","enabled":true,"path":"ads.json"}]},"background":{"service_worker":"test.js"}}
+{
+  "manifest_version": 3,
+  "name": "QuietLeaf Ad Blocker",
+  "version": "1.2.0",
+  "description": "Block requests to common advertising networks and pause blocking on sites you choose.",
+  "icons": {
+    "16": "leaf16.png",
+    "32": "leaf32.png",
+    "48": "leaf48.png",
+    "128": "leaf128.png"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "leaf16.png",
+      "32": "leaf32.png",
+      "48": "leaf48.png",
+      "128": "leaf128.png"
+    }
+  },
+  "permissions": [
+    "declarativeNetRequest",
+    "activeTab"
+  ],
+  "declarative_net_request": {
+    "rule_resources": [
+      {
+        "id": "ads",
+        "enabled": true,
+        "path": "ads.json"
+      }
+    ]
+  },
+  "background": {
+    "service_worker": "worker.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://www.youtube.com/*"
+      ],
+      "world": "MAIN",
+      "run_at": "document_start",
+      "js": [
+        "watch.js"
+      ]
+    },
+    {
+      "matches": [
+        "https://www.youtube.com/*"
+      ],
+      "js": [
+        "youtube.js"
+      ],
+      "run_at": "document_start"
+    }
+  ]
+}
