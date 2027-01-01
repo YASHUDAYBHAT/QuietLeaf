@@ -1,0 +1,5 @@
+* -text
+*.png binary
+filters/** linguist-vendored
+extension/*.json linguist-generated
+extension/*source.txt linguist-vendored

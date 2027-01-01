@@ -1,0 +1,8 @@
+_metadata/
+*.pem
+*.key
+*.zip
+*.log
+.env*
+node_modules/
+__pycache__/
