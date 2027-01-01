@@ -247,3 +247,14 @@ importScripts('updates.js');
 chrome.runtime.onInstalled.addListener(info=>{
  if(info.reason==='install')chrome.tabs.create({url:chrome.runtime.getURL('dashboard.html#welcome')})
 });
+
+// Chrome maintains the page counter independently of worker sleep.
+async function setupToolbarCount(){
+ await Promise.all([
+  chrome.action.setBadgeBackgroundColor({color:'#25C7B2'}),
+  chrome.action.setBadgeTextColor({color:'#082D29'}),
+  chrome.declarativeNetRequest.setExtensionActionOptions({displayActionCountAsBadgeText:true})
+ ]);
+}
+chrome.runtime.onInstalled.addListener(setupToolbarCount);
+chrome.runtime.onStartup.addListener(setupToolbarCount);
