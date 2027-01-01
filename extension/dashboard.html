@@ -1,9 +1,10 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><title>QuietLeaf · Dashboard</title><link rel="stylesheet" href="dashboard.css">
-<header><img src="leaf48.png" alt="">QuietLeaf <small>2.0</small><a href="https://buymeacoffee.com/ragnaroko" target="_blank" rel="noreferrer">Buy me a coffee ↗</a></header>
-<main><section><div class="eyebrow">ON THIS DEVICE</div><h1>Your quiet time</h1><div id="numbers"></div>
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>QuietLeaf · Dashboard</title><link rel="stylesheet" href="dashboard.css">
+<header><img src="leaf48.png" alt="">QuietLeaf <small>3.1</small><a href="https://buymeacoffee.com/ragnaroko" target="_blank" rel="noreferrer">Buy me a coffee ↗</a></header>
+<nav><a href="#overview">Overview</a><a href="#familyPanel">Family</a><a href="#controls">Protection</a><a href="#custom">Custom rules</a></nav><main id="overview"><section><div class="eyebrow">ON THIS DEVICE</div><h1>Your quiet time</h1><div id="numbers"></div>
 <p>Time saved estimates the remaining duration of interrupted ads and skipped sponsor segments. Shorter ads may go uncounted. These totals exclude network requests.</p><button id="reset">Reset totals</button></section>
+<section id="familyPanel"><h2>Family Mode</h2><b id="lockState"></b><p>Locks changes inside QuietLeaf and enables stricter popup and scam controls. Existing permanent exceptions stay in place. Check them first. Refresh open pages after enabling. A browser owner can disable or remove the extension.</p><input type="password" id="pin" aria-label="PIN" inputmode="numeric" placeholder="6–12 digits" maxlength="12"><input type="password" id="confirmPin" aria-label="Confirm PIN" placeholder="Repeat PIN" maxlength="12"><button id="pinAction"></button> <button id="endFamily" hidden>Disable Family Mode</button><p role="alert" id="pinError"></p></section>
 <div id="controls"></div>
-<section><h2>Hide more distractions</h2><p>In Quiet Mode, hide matching elements on a specific site. Enter a hostname and one CSS selector per line. Leave selectors blank to clear the rule.</p>
+<section id="custom"><h2>Hide more distractions</h2><p>In Quiet Mode, hide matching elements on a specific site. Enter a hostname and one CSS selector per line. Leave selectors blank to clear the rule.</p>
 <form><input id="host" placeholder="example.com" aria-label="Hostname" required><textarea id="css" placeholder=".newsletter-banner" aria-label="CSS selectors"></textarea><button>Save site rules</button></form><div id="saved"></div></section>
-<footer>Network filters include <a href="https://github.com/hagezi/dns-blocklists">HaGeZi Multi LIGHT</a> · 101,058 entries · 30 Dec 2026. Update by installing a new release. <a href="NOTICE.txt">Credits</a></footer>
-</main><output aria-live="polite"></output><script src="dashboard.js"></script></html>
+<footer>Network filters include <a href="https://github.com/hagezi/dns-blocklists">HaGeZi Multi LIGHT</a> · 101,058 entries plus 130,303 HaGeZi TIF mini threat entries · 30 Dec 2026. Update by installing a new release. <a href="NOTICE.txt">Credits</a></footer>
+</main><output aria-live="polite"></output><script src="lock.js"></script><script src="dashboard.js"></script></html>

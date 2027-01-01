@@ -1,1 +1,107 @@
-{"manifest_version":3,"name":"QuietLeaf Ad Blocker","version":"3.0.0","description":"Block requests to common advertising networks and pause blocking on sites you choose.","icons":{"16":"leaf16.png","32":"leaf32.png","48":"leaf48.png","128":"leaf128.png"},"action":{"default_popup":"popup.html","default_icon":{"16":"leaf16.png","32":"leaf32.png","48":"leaf48.png","128":"leaf128.png"}},"permissions":["declarativeNetRequest","activeTab","storage","webRequest","alarms"],"declarative_net_request":{"rule_resources":[{"id":"ads","enabled":true,"path":"ads.json"},{"id":"light","enabled":true,"path":"filters.json"},{"id":"threat","enabled":true,"path":"threat.json"},{"id":"extra","enabled":true,"path":"extra.json"}]},"background":{"service_worker":"worker.js"},"content_scripts":[{"matches":["https://www.youtube.com/*"],"world":"MAIN","run_at":"document_start","js":["watch.js"]},{"matches":["https://www.youtube.com/*"],"js":["youtube.js"],"run_at":"document_start"},{"matches":["http://*/*","https://*/*"],"js":["guard.js"],"world":"MAIN","run_at":"document_start"},{"matches":["http://*/*","https://*/*"],"js":["features.js","shield.js"],"run_at":"document_start"}],"minimum_chrome_version":"120","options_page":"dashboard.html","host_permissions":["http://*/*","https://*/*"]}
+{
+  "manifest_version": 3,
+  "name": "QuietLeaf Ad Blocker",
+  "version": "3.1.0",
+  "description": "Local request filtering, scam warnings, YouTube controls and site-specific troubleshooting.",
+  "icons": {
+    "16": "leaf16.png",
+    "32": "leaf32.png",
+    "48": "leaf48.png",
+    "128": "leaf128.png"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "leaf16.png",
+      "32": "leaf32.png",
+      "48": "leaf48.png",
+      "128": "leaf128.png"
+    }
+  },
+  "permissions": [
+    "declarativeNetRequest",
+    "activeTab",
+    "storage",
+    "alarms",
+    "declarativeNetRequestFeedback"
+  ],
+  "declarative_net_request": {
+    "rule_resources": [
+      {
+        "id": "ads",
+        "enabled": true,
+        "path": "ads.json"
+      },
+      {
+        "id": "light",
+        "enabled": true,
+        "path": "filters.json"
+      },
+      {
+        "id": "threat",
+        "enabled": true,
+        "path": "threat.json"
+      },
+      {
+        "id": "extra",
+        "enabled": true,
+        "path": "extra.json"
+      }
+    ]
+  },
+  "background": {
+    "service_worker": "worker.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://www.youtube.com/*"
+      ],
+      "world": "MAIN",
+      "run_at": "document_start",
+      "js": [
+        "watch.js"
+      ]
+    },
+    {
+      "matches": [
+        "https://www.youtube.com/*"
+      ],
+      "js": [
+        "youtube.js"
+      ],
+      "run_at": "document_start"
+    },
+    {
+      "matches": [
+        "http://*/*",
+        "https://*/*"
+      ],
+      "js": [
+        "guard.js"
+      ],
+      "world": "MAIN",
+      "run_at": "document_start"
+    },
+    {
+      "matches": [
+        "http://*/*",
+        "https://*/*"
+      ],
+      "js": [
+        "features.js",
+        "shield.js"
+      ],
+      "run_at": "document_start"
+    }
+  ],
+  "minimum_chrome_version": "120",
+  "options_page": "dashboard.html",
+  "host_permissions": [
+    "http://*/*",
+    "https://*/*"
+  ],
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'; connect-src 'self' https://sponsor.ajay.app"
+  }
+}

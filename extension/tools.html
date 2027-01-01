@@ -1,0 +1,21 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>QuietLeaf | Site tools</title><link rel="stylesheet" href="dashboard.css">
+<style>
+button{margin:5px 5px 5px 0}button:disabled{opacity:.45}button.secondary{background:#e4eee4}details{border-top:1px solid #d5e8dc;padding:13px 0;overflow-wrap:anywhere}summary{cursor:pointer;font-weight:600}h1{overflow-wrap:anywhere}td,th{padding:8px;text-align:left}table{width:100%;font-variant-numeric:tabular-nums}#status{position:sticky;top:0;background:#f4f6ed;font-weight:600}#status:not(:empty){padding:12px}select{padding:7px;border-radius:8px}
+</style>
+<header><img src="leaf48.png" alt="">QuietLeaf <small>SITE TOOLS</small><a href="dashboard.html">Settings</a></header>
+<main>
+<section><div class="eyebrow">CURRENT TAB</div><h1 id="site">Connecting…</h1>
+<p>Site tools can reload this tab during a test. Save your work first. Exceptions apply to this site and its subdomains. Known threat domains stay blocked.</p>
+<button id="back">View page</button><button id="refresh">Refresh results</button></section>
+<div id="status" role="status"></div>
+<section><h2>Fix My Page</h2><p>Try blocked requests by group. If a group helps, test smaller sets before saving. Each trial lasts up to two minutes and only affects the selected tab. Return here to answer.</p>
+<div id="trial"></div></section>
+<section><h2>Why was this blocked?</h2>
+<select id="lang" aria-label="Explanation language"><option value="en">English</option><option value="hi">हिन्दी</option></select>
+<p id="total"></p><div id="requests"></div></section>
+<section><h2>Before and after</h2>
+<p>Compare two reloads of the same page. The first permits ad and tracking requests for this tab. The second restores your usual filters. Other features and threat rules stay on.</p>
+<button id="compare">Run two reloads</button><div id="table"></div>
+<p>Bytes are browser-reported transfer sizes only. Cache, cross-origin restrictions and timing limits can hide data. Results vary with the page and network.</p></section>
+<section><h2>Saved exceptions</h2><div id="saved"></div></section>
+</main><script src="lock.js"></script><script src="tools.js"></script></html>

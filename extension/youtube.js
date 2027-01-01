@@ -31,7 +31,25 @@ chrome.runtime.sendMessage('enabled').then(enabled=>{
     video.muted=true;
     
   }
-  setInterval(check,200);
+  // Only poll for Skip while an ad is being shown.
+  let observed, timer;
+  function state(){
+    check();
+    clearInterval(timer);
+    if(observed?.classList.contains('ad-showing'))timer=setInterval(check,250);
+  }
+  const observer=new MutationObserver(state);
+  function attach(){
+    const player=document.getElementById('movie_player');
+    if(player===observed)return;
+    observer.disconnect();observed=player;
+    if(player)observer.observe(player,{attributes:true,attributeFilter:['class']});
+    state();
+  }
+  document.addEventListener('yt-navigate-finish',attach);
+  document.addEventListener('loadedmetadata',attach,true);
+  document.addEventListener('DOMContentLoaded',attach);
+  attach();
   window.addEventListener('pagehide',restore);
   document.addEventListener('yt-navigate-start',restore);
   document.addEventListener('loadstart',event=>{if(event.target===saved?.video)restore()},true);

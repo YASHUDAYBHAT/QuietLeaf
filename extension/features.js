@@ -1,6 +1,7 @@
+const quietLeafConfig = chrome.runtime.sendMessage('config').catch(()=>null);
 (async()=>{
 const send=m=>chrome.runtime.sendMessage(m).catch(()=>null);
-let c=await send('config');
+let c=await quietLeafConfig;
 if(!c)return;
 const record=(key,seconds=0)=>send({type:'record',key,seconds});
 const yt=location.hostname==='www.youtube.com';
@@ -13,7 +14,7 @@ const css={
  extras:'ytd-merch-shelf-renderer,ytd-engagement-panel-section-list-renderer[target-id="engagement-panel-shopping"],.ytp-ce-element'
 };
 function apply(){
- document.dispatchEvent(new CustomEvent('ql-options',{detail:JSON.stringify({popups:c.popups,quiet:c.quiet,notifications:c.notifications})}));
+ document.dispatchEvent(new CustomEvent('ql-options',{detail:JSON.stringify({popups:c.popups,family:c.family,quiet:c.quiet,notifications:c.notifications})}));
  const rules=['.ad-banner,.native-ad,.ad-slot,.sponsored-ad,[data-ad-slot],.outbrain-widget,.taboola-widget,ins.adsbygoogle,iframe[id^="google_ads_iframe"],div[id^="div-gpt-ad-"]'];
  if(c.news)rules.push('.newsletter-popup,.newsletter-modal,[data-newsletter-popup]');
  if(c.social!==false)rules.push('.fb-like,.twitter-share-button,.addthis_toolbox,.sharethis-inline-share-buttons');
@@ -24,15 +25,21 @@ function apply(){
  style.textContent=rules.map(s=>s+'{display:none!important}').join('\n');
 }
 apply();
-document.addEventListener('ql-guard',e=>{if(['notice','popup'].includes(e.detail))record(e.detail)});
+let guardAfter=0;
+document.addEventListener('ql-guard',e=>{
+ if(performance.now()<guardAfter||!['notice','popup'].includes(e.detail))return;
+ guardAfter=performance.now()+750;
+ record(e.detail);
+});
 let id='',segments=[],seen=new Set(),lastEnd=0;
-chrome.storage.onChanged.addListener(async changes=>{
- if(changes.prefs||changes.hidden){
+chrome.runtime.onMessage.addListener((message)=>{
+ if(message==='settingsChanged')refreshSettings();
+});
+async function refreshSettings(){
    const next=await send('config');if(!next)return;
    if(next.sponsor!==c.sponsor){segments=[];id=''}
    c=next;apply();
- }
-});
+}
 const clicked=new WeakSet();
 const destinations=new Set();
 window.navigation?.addEventListener('navigate',e=>{
@@ -41,26 +48,37 @@ window.navigation?.addEventListener('navigate',e=>{
  }
 });
 function scan(){
+ if(yt)closeNotice();
  if(c.redirects)for(const meta of document.querySelectorAll('meta[http-equiv="refresh" i]')){
    const dest=meta.content.match(/^\s*\d+(?:\.\d+)?\s*;\s*url\s*=\s*['"]?([^'"]+)/i);
    if(dest)try{if(new URL(dest[1],location.href).origin!==location.origin){destinations.add(new URL(dest[1],location.href).href);meta.remove();record('redirect')}}catch{}
  }
  if(c.cookies){
    const el=document.querySelector('#onetrust-reject-all-handler,#CybotCookiebotDialogBodyButtonDecline,#didomi-notice-disagree-button,.cky-btn-reject,.cmplz-deny,.qc-cmp2-summary-buttons button[mode="secondary"]');
-   if(el&&!clicked.has(el)&&el.getClientRects().length&&/^(reject all( cookies)?|decline( all)?|reject|deny( all)?|refuse all|only necessary( cookies)?|necessary only|alle ablehnen|tout refuser|rechazar todo)$/i.test(el.innerText.trim())){
+   if(el&&!clicked.has(el)&&el.getClientRects().length&&/^(reject all( cookies)?|decline( all)?|reject|deny( all)?|refuse all|only necessary( cookies)?|necessary only|alle ablehnen|tout refuser|rechazar todo|सभी अस्वीकार करें|सभी अस्वीकारें)$/i.test(el.innerText.trim())){
      clicked.add(el);el.click();record('cookies');
    }
  }
 }
 let task;
-const obs=new MutationObserver(()=>{if(!task)task=setTimeout(()=>{task=null;scan()},350)});
+const obs=new MutationObserver(records=>{
+ if((!c.cookies&&!c.redirects&&!yt)||document.hidden||task)return;
+ if(!records.some(r=>r.addedNodes.length&&r.addedNodes[0].nodeType===1))return;
+ task=setTimeout(()=>{task=null;scan()},yt?2500:800);
+});
 obs.observe(document.documentElement,{subtree:true,childList:true});scan();
 if(!yt)return;
+ // Close only an explicitly dismissible YouTube enforcement notice.
+ function closeNotice(){
+   const close=document.querySelector('ytd-enforcement-message-view-model #dismiss-button button,yt-playability-error-supported-renderers #dismiss-button button');
+   if(close&&!clicked.has(close)&&close.getClientRects().length){clicked.add(close);close.click()}
+ };
+ document.addEventListener('yt-popup-opened',closeNotice);
 let wasAd=false,adDuration=0,adStart=0;
 setInterval(()=>{
- const player=document.querySelector('#movie_player'),v=player?.querySelector('video.html5-main-video');
+ const player=document.getElementById('movie_player'),v=player?.querySelector('video.html5-main-video');
  if(!v)return;
- const current=new URL(location.href).searchParams.get('v');
+ const current=location.pathname==='/watch'?new URL(location.href).searchParams.get('v'):null;
  if(current!==id){
    id=current;segments=[];seen.clear();wasAd=false;lastEnd=0;
    if(c.sponsor&&current)send({type:'sponsor',id}).then(s=>{if(id===current&&c.sponsor)segments=s||[]});
@@ -89,5 +107,5 @@ setInterval(()=>{
      seen.add(a);lastEnd=b;const diff=b-v.currentTime;v.currentTime=b;record('sponsor',diff);break;
    }
  }
-},150);
+},500);
 })();
