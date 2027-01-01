@@ -6,14 +6,14 @@
  rows=[];total=0;el('plot').replaceChildren();
  for(let i=days-1;i>=0;i--){
   const date=new Date(Date.now()-i*86400000).toISOString().slice(0,10),d=stats.days?.[date]||{};
-  rows.push({date,actions:d.actions||0,popups:d.popup||0,warnings:d.warnings||0,sponsors:d.sponsor||0});
-  total+=d.actions||0;
+  rows.push({date,network:d.network||0,popups:d.popup||0,warnings:d.warnings||0,sponsors:d.sponsor||0});
+  total+=d.network||0;
   for(const [name,count] of Object.entries(d.companies||{}))companies[name]=(companies[name]||0)+count
  }
- const bars=days===1?Array.from({length:24},(_,i)=>({date:String(i).padStart(2,'0')+':00 UTC',actions:stats.days?.[rows[0].date]?.actionHours?.[i]||0})):rows;
- const max=Math.max(1,...bars.map(x=>x.actions));
+ const bars=days===1?Array.from({length:24},(_,i)=>({date:String(i).padStart(2,'0')+':00 UTC',network:stats.days?.[rows[0].date]?.hours?.[i]||0})):rows;
+ const max=Math.max(1,...bars.map(x=>x.network));
  for(const d of bars){
-  const b=document.createElement('button');b.style.height=(d.actions?6+94*d.actions/max:3)+'%';b.classList.toggle('zero',!d.actions);b.title=d.date+' · '+d.actions+(d.actions===1?' action':' actions');b.setAttribute('aria-label',b.title);
+  const b=document.createElement('button');b.style.height=(d.network?6+94*d.network/max:3)+'%';b.classList.toggle('zero',!d.network);b.title=d.date+' · '+d.network+' requests';b.setAttribute('aria-label',b.title);
   b.onclick=b.onfocus=b.onmouseenter=()=>el('detail').textContent=days===1?b.title:b.title+' · '+d.popups+' popups · '+d.warnings+' warnings · '+d.sponsors+' sponsor skips';
   el('plot').append(b)
  }
@@ -24,10 +24,10 @@
  el('ticks').append(tag)
  }
  el('plot').children[days===1?new Date().getUTCHours():days-1].onclick();
- el('summary').textContent=total.toLocaleString()+(total===1?' action · ':' actions · ')+rows[0].date+' — '+rows.at(-1).date;
+ el('summary').textContent=total.toLocaleString()+' blocked · '+rows[0].date+' — '+rows.at(-1).date;
  const ranked=Object.entries(companies).sort((a,b)=>b[1]-a[1]).slice(0,6);
  el('companies').replaceChildren();
- if(!ranked.length)el('companies').textContent='Detailed network counts are unavailable in this build.';
+ if(!ranked.length)el('companies').textContent='No recognized provider matches yet';
  for(const [name,n] of ranked){
  const line=document.createElement('div'),bar=document.createElement('progress');
  line.textContent=name+' · '+n.toLocaleString();bar.max=ranked[0][1];bar.value=n;line.append(bar);el('companies').append(line)
@@ -40,14 +40,14 @@
  el('card').onclick=()=>{
  const c=document.createElement('canvas');c.width=1200;c.height=630;const g=c.getContext('2d');
  g.fillStyle='#103d36';g.fillRect(0,0,1200,630);g.fillStyle='#bafa96';g.font='bold 38px Arial';g.fillText('QuietLeaf   /   '+days+' DAY REPORT',76,98);
- g.font='120px Georgia';g.fillText(total.toLocaleString(),76,270);g.fillStyle='white';g.font='42px Arial';g.fillText('protection actions',80,338);
- const max=Math.max(1,...rows.map(d=>d.actions));rows.forEach((r,i)=>g.fillRect(80+1040*i/days,550,1040/days-8,-5-135*r.actions/max));c.toBlob(b=>save(b,'QuietLeaf.png'))
+ g.font='120px Georgia';g.fillText(total.toLocaleString(),76,270);g.fillStyle='white';g.font='42px Arial';g.fillText('network requests blocked',80,338);
+ const max=Math.max(1,...rows.map(d=>d.network));rows.forEach((r,i)=>g.fillRect(80+1040*i/days,550,1040/days-8,-5-135*r.network/max));c.toBlob(b=>save(b,'QuietLeaf.png'))
  };
  async function sites(){
- const tabs=await chrome.tabs.query({});el('sites').replaceChildren();
+ const tabs=await chrome.tabs.query({}),logs=await chrome.storage.session.get(null);el('sites').replaceChildren();
  for(const t of tabs){
- if(t.incognito||!/^https?:/.test(t.url))continue;
- const b=document.createElement('button');b.textContent=new URL(t.url).hostname;
+ if(!/^https?:/.test(t.url))continue;
+ const b=document.createElement('button');b.textContent=new URL(t.url).hostname+' · '+(logs['log'+t.id]?.count||0);
  b.onclick=()=>chrome.tabs.create({url:chrome.runtime.getURL('tools.html#'+t.id)});el('sites').append(b)
  }}
  
