@@ -2,11 +2,20 @@ let syncing=Promise.resolve();
 async function update(mode){
  if(mode!=='alarm'&&!await mayChange())return 'Unlock Family Mode first';
  const storage=chrome.storage.local;
+ if(mode==='rollback'){
+  const {previousList}=await storage.get('previousList');
+  if(!previousList)return 'No previous filter snapshot';
+  const current=(await dnr.getDynamicRules()).filter(r=>r.id<=90&&r.action.type==='block');
+  await dnr.updateDynamicRules({removeRuleIds:current.map(r=>r.id),addRules:previousList.rules});
+  await chrome.alarms.clear('listRefresh');
+  await storage.set({autoLists:false,updateVersions:previousList.versions,updateText:'Previous filters restored • weekly checks paused'});
+  await storage.remove('previousList');return 'Previous filters restored • weekly checks paused'
+ }
  const {autoLists=false,updateVersions={}}=await storage.get(['autoLists','updateVersions']);
  if(mode==='off'){
  const existing=await dnr.getDynamicRules();
  await dnr.updateDynamicRules({removeRuleIds:existing.filter(r=>r.id<=90&&r.action.type==='block').map(r=>r.id)});
- await chrome.alarms.clear('listRefresh');await storage.set({autoLists:false,updateText:'Updates off • bundled filters active'});return 'Off'
+ await storage.remove('previousList');await chrome.alarms.clear('listRefresh');await storage.set({autoLists:false,updateText:'Updates off • bundled filters active'});return 'Off'
  }
  if(mode==='on'){
  await storage.set({autoLists:true});await chrome.alarms.create('listRefresh',{periodInMinutes:10080})
@@ -45,8 +54,17 @@ async function update(mode){
  const old=(await dnr.getDynamicRules()).filter(r=>r.id<=90);
  if(old.some(r=>r.action.type!=='block'))throw Error('Rule ID conflict');
  await dnr.updateDynamicRules({removeRuleIds:old.map(r=>r.id),addRules});
+ try{
+ const actual=(await dnr.getDynamicRules()).filter(r=>r.id<=90).sort((a,b)=>a.id-b.id);
+ const key=rules=>rules.flatMap(r=>r.condition.requestDomains||[]).sort().join(' ');
+ if(actual.length!==addRules.length||key(actual)!==key(addRules))throw Error('Verification failed');
+ const changed=key(old)!==key(addRules);
  const updateText='Checked '+new Date().toLocaleDateString()+' • '+fresh.length+' additional domains';
- await storage.set({updateText,updateVersions:versions});return updateText
+ const {updateHistory=[]}=await storage.get('updateHistory');
+ await storage.set({updateText,updateVersions:versions,updateHistory:[updateText,...updateHistory].slice(0,8),...(changed?{previousList:{rules:old,versions:updateVersions}}:{})});return updateText
+ }catch(error){
+ await dnr.updateDynamicRules({removeRuleIds:addRules.map(r=>r.id),addRules:old});throw error
+ }
  }catch(e){const updateText='Kept previous filters • '+e.message;await storage.set({updateText});return updateText}
 }
 function syncRules(action){return syncing=syncing.catch(()=>{}).then(()=>update(action))}

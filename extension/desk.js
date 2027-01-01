@@ -2,9 +2,9 @@
 const el=id=>document.getElementById(id),main=$('main'),nav=$('nav');
 const pages={
  overview:['Overview','grid','totals trends providers'],
- protection:['Protection','shield','profiles group4 group5'],
+ protection:['Protection','shield','profiles group4 group5 group6'],
  privacy:['Privacy','lock','privacy limits'],
- video:['YouTube & TV','play','group1 group0 group6 group3 group2'],
+ video:['YouTube & TV','play','group1 group0 group7 group3 group2'],
  websites:['Websites','globe','websites custom'],
  filters:['Filters','sliders','filters healthCard'],
  family:['Family','heart','familyPanel'],

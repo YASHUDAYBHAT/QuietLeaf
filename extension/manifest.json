@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "QuietLeaf Ad Blocker",
-  "version": "8.0.0",
+  "version": "9.0.0",
   "description": "Local request filtering, scam warnings, YouTube controls and site-specific troubleshooting.",
   "icons": {
     "16": "leaf16.png",
@@ -171,6 +171,38 @@
         "stream.js"
       ],
       "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "https://*.facebook.com/*",
+        "https://*.instagram.com/*",
+        "https://*.x.com/*",
+        "https://*.twitter.com/*",
+        "https://*.linkedin.com/*",
+        "https://*.reddit.com/*",
+        "https://*.amazon.in/*",
+        "https://*.amazon.com/*",
+        "https://*.amazon.co.uk/*",
+        "https://*.amazon.de/*",
+        "https://*.amazon.ca/*",
+        "https://*.amazon.com.au/*",
+        "https://*.amazon.co.jp/*",
+        "https://*.flipkart.com/*",
+        "https://*.google.com/*",
+        "https://*.google.co.in/*",
+        "https://*.google.co.uk/*",
+        "https://*.google.ca/*",
+        "https://*.google.de/*",
+        "https://*.google.fr/*",
+        "https://*.google.com.au/*",
+        "https://*.google.co.jp/*",
+        "https://*.bing.com/*",
+        "https://*.youtube.com/*"
+      ],
+      "js": [
+        "placements.js"
+      ],
+      "run_at": "document_idle"
     }
   ],
   "minimum_chrome_version": "120",
@@ -182,7 +214,7 @@
   "content_security_policy": {
     "extension_pages": "script-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'; connect-src 'self' https://sponsor.ajay.app https://easylist.to"
   },
-  "version_name": "8.0 beta",
+  "version_name": "9.0 beta",
   "optional_permissions": [
     "browsingData"
   ]
