@@ -2,10 +2,22 @@
  const cfg=await globalThis.qlSettings;
  if(!cfg||cfg.stream===false)return;
  const accepted=/^(skip (?:this )?(?:ad|ads|advert|advertisement|commercial)|विज्ञापन छोड़ें|विज्ञापन स्किप करें|saltar anuncio|omitir anuncio|ignorer l’annonce|werbung überspringen|pular anúncio|スキップ広告|広告をスキップ)$/iu;
- let last=-Infinity,previous=null;
+ let last=-Infinity,previous=null,stopped=false,stall;
+ function halt(v){
+  if(stopped||!v.isConnected||v.clientWidth<200||v.clientHeight<100)return;
+  stopped=true;document.documentElement.dataset.qlPlayback='compatibility';
+  v.dispatchEvent(new Event('ql-safe'))
+ }
+ document.addEventListener('waiting',e=>{
+  const v=e.target;if(!v.matches?.('video'))return;
+  clearTimeout(stall);stall=setTimeout(()=>{if(!v.paused&&v.readyState<3)halt(v)},5000)
+ },true);
+ document.addEventListener('playing',()=>clearTimeout(stall),true);
+ document.addEventListener('error',e=>{if(e.target.matches?.('video'))halt(e.target)},true);
+ window.addEventListener('pagehide',()=>clearTimeout(stall));
  function check(e){
  const v=e.target;
- if(!v.matches?.('video')||document.hidden||v.paused||v.seeking||performance.now()-last<(cfg.eco?1400:650))return;
+ if(stopped||!v.matches?.('video')||document.hidden||v.paused||v.seeking||performance.now()-last<(cfg.eco?1400:650))return;
  last=performance.now();
  if(v.clientWidth<200||v.clientHeight<100)return;
  const rect=v.getBoundingClientRect();

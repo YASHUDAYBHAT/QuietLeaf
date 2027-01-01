@@ -9,7 +9,7 @@
  function count(key){document.dispatchEvent(new CustomEvent('ql-guard',{detail:key}))}
  function install(){
  window.open=function(...args){
-   if(config?.popups && (!navigator.userActivation.isActive||performance.now()-last<750||(config.family&&(!args[0]||!String(args[0]).startsWith(location.origin+'/')))) && !['_self','_parent','_top'].includes(args[1])){
+   if(config?.popups && (!navigator.userActivation.isActive||performance.now()-last<(config.fortress?1500:750)||(config.fortress&&/^\s*(javascript|data):/i.test(String(args[0])))||(config.family&&(!args[0]||!String(args[0]).startsWith(location.origin+'/')))) && !['_self','_parent','_top'].includes(args[1])){
      count('popup');return null;
    }
    last=performance.now();return Reflect.apply(nativeOpen,this,args);

@@ -38,9 +38,9 @@
  const b=document.createElement('button');b.textContent=new URL(t.url).hostname+' · '+(logs['log'+t.id]?.count||0);
  b.onclick=()=>chrome.tabs.create({url:chrome.runtime.getURL('tools.html#'+t.id)});el('sites').append(b)
  }}
- const levels={balanced:[],strict:['strict'],ghost:['strict','ghost']};
+ const levels={basic:[],balanced:[],strict:['strict'],ghost:['strict','ghost'],fortress:['strict','ghost','fortress']};
  async function mode(){
- const ids=await net.getEnabledRulesets(),active=ids.includes('ghost')?'ghost':ids.includes('strict')?'strict':'balanced';
+ const {prefs={}}=await store.get('prefs');const ids=await net.getEnabledRulesets(),active=prefs.level==='basic'?'basic':ids.includes('fortress')?'fortress':ids.includes('ghost')?'ghost':ids.includes('strict')?'strict':'balanced';
  el('level').textContent='Active • '+active.toUpperCase();
  for(const b of document.querySelectorAll('[data-mode],[data-list]'))b.setAttribute('aria-pressed',b.dataset.mode?active===b.dataset.mode:ids.includes(b.dataset.list));
  el('health').textContent=ids.length+' active groups · '+['light','ads','extra','threat','easylist','easyprivacy'].filter(x=>!ids.includes(x)).length+' missing core groups'
@@ -50,8 +50,9 @@
  const {mode:level,list}=b.dataset;
  try{
  if(level){
- await net.updateEnabledRulesets({enableRulesetIds:levels[level],disableRulesetIds:levels.ghost.filter(x=>!levels[level].includes(x))});
- const {prefs={}}=await store.get('prefs');await store.set({prefs:{...prefs,level}})
+ if(level==='basic'&&(await store.get('family')).family)return note('Disable Family Mode first.');
+ await net.updateEnabledRulesets({enableRulesetIds:levels[level],disableRulesetIds:levels.fortress.filter(x=>!levels[level].includes(x))});
+ const {prefs={},family}=await store.get(['prefs','family']);if(family&&level==='basic'){note('Family Mode keeps page protections active.');await mode();return}await store.set({prefs:{...prefs,level}})
  }else{const on=(await net.getEnabledRulesets()).includes(list);await net.updateEnabledRulesets({[on?'disableRulesetIds':'enableRulesetIds']:[list]})}
  await store.set({optionalLists:(await net.getEnabledRulesets()).filter(id=>['finger','mail'].includes(id))});await mode()
  }catch(e){note(e.message)}

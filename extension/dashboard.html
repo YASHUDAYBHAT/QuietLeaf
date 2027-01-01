@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>QuietLeaf · Dashboard</title><link rel="stylesheet" href="dashboard.css">
-<header><img src="leaf48.png" alt="">QuietLeaf <small>5.2 beta</small><a href="https://buymeacoffee.com/ragnaroko" target="_blank" rel="noreferrer">Buy me a coffee ↗</a></header>
+<header><img src="leaf48.png" alt="">QuietLeaf <small>6.0 beta</small><a href="https://buymeacoffee.com/ragnaroko" target="_blank" rel="noreferrer">Buy me a coffee ↗</a></header>
 <nav><a href="#overview">Overview</a><a href="#trends">Reports</a><a href="#privacy">Privacy</a><a href="#familyPanel">Family</a><a href="#controls">Protection</a><a href="#custom">Custom rules</a></nav><main id="overview"><section><div class="eyebrow">ON THIS DEVICE</div><h1>Protection activity</h1><div id="numbers"></div>
 <p>Network counts start with 4.1 in unpacked builds. Skip clicks count button presses. Sponsor skips count separate community segments.</p><p id="sponsorState" aria-live="polite"></p><button id="reset">Reset totals</button></section>
 <section id="trends"><div class="eyebrow">LOCAL REPORT · UTC</div><h2>Requests over time</h2>
@@ -10,8 +10,8 @@
 <div class="rail"><button id="report">Download report</button><button id="card">Save share card</button></div>
 <h3>Open websites</h3><p>Choose a site for individual rules and measured load comparisons. Site names stay out of downloads.</p><div id="sites"></div></section>
 <section id="privacy"><div class="eyebrow">NETWORK PROTECTION</div><h2>Privacy level</h2>
-<div class="rail"><button data-mode="balanced">Balanced</button><button data-mode="strict">Strict</button><button data-mode="ghost">Ghost</button></div>
-<p id="level"></p><p>Strict adds pixel and telemetry filters and enforces link cleanup, popup and redirect guards. Ghost also blocks third-party beacons and more analytics services. Sign-in or embedded tools may break. Refresh open pages after changes.</p>
+<div class="rail"><button data-mode="basic">Basic</button><button data-mode="balanced">Balanced</button><button data-mode="strict">Strict</button><button data-mode="ghost">Ghost</button><button data-mode="fortress">Fortress</button></div>
+<p>Fortress adds site filters, native ad cleanup and first-party analytics rules. If a page breaks, try Balanced.</p><button id="autoRules">Enable weekly list updates</button> <button id="syncRules">Check now</button><p id="syncStatus"></p><p>Optional weekly checks contact easylist.to and disclose your IP. Only plain domain additions are accepted. Turning updates off removes the additions.</p><p id="level"></p><p>Basic keeps only network filters and disables page tools, including scam prompts. Balanced restores page tools. Strict adds pixel and telemetry filters and enforces link cleanup, popup and redirect guards. Ghost also blocks third-party beacons and more analytics services. Sign-in or embedded tools may break. Refresh open pages after changes.</p>
 <button data-list="finger">Fingerprint provider filter</button> <button data-list="mail">Mail pixel filter</button>
 <p>Optional filters cover known device-identification services and recognizable tracking images in Gmail, Outlook and Yahoo Mail. Proxied pixels and first-party scripts may still work.</p>
 <h3>Daily site cleanup</h3><p>Only for selected HTTPS sites when closed. Deletes local storage, IndexedDB and Cache Storage, including unsynced work. Cookies remain. Requires optional permission.</p>

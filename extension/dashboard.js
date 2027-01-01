@@ -11,7 +11,7 @@ let timeout;
 function note(s){$('output').textContent=s;clearTimeout(timeout);timeout=setTimeout(()=>$('output').textContent='',3500)}
 async function refresh(){
  const {prefs={},stats={},hidden={}}=await store.get(['prefs','stats','hidden']);
- for(const input of document.querySelectorAll('label input'))input.checked=(['strict','ghost'].includes(prefs.level)&&['popups','redirects','clean'].includes(input.id))?true:prefs[input.id]??!['quiet','sponsor','news','cinema','blur','spam','volume','speed','resume','eco','senior','student'].includes(input.id);
+ for(const input of document.querySelectorAll('label input'))input.checked=(['strict','ghost','fortress'].includes(prefs.level)&&['popups','redirects','clean'].includes(input.id))?true:prefs[input.id]??!['quiet','sponsor','news','cinema','blur','spam','volume','speed','resume','eco','senior','student'].includes(input.id);
  document.body.classList.toggle('large',!!prefs.senior);
  $('#numbers').replaceChildren();
  for(const [label,value] of [['Requests blocked',stats.network],['Skip clicks',stats.skip],['Sponsor skips',stats.sponsor],['Cookie rejects',stats.cookies],['Popup blocks',stats.popup],['Prompt dismissals',stats.notice],['Scam warnings',stats.warnings],['Ad rule hits',stats.ads],['Privacy rule hits',stats.privacy]]){
@@ -55,3 +55,16 @@ chrome.declarativeNetRequest.getEnabledRulesets().then(ids=>{
  const missing=chrome.runtime.getManifest().declarative_net_request.rule_resources.filter(r=>r.enabled&&!ids.includes(r.id));
  $('#health').textContent=missing.length?'Inactive filter groups • '+missing.map(r=>r.id).join(', '):ids.length+' filter groups active';
 }).catch(()=>$('#health').textContent='Filter status unavailable');
+async function updateLabel(){
+ const {autoLists,updateText}=await store.get(['autoLists','updateText']);
+ $('#autoRules').textContent=autoLists?'Disable weekly updates':'Enable weekly updates';
+ $('#syncStatus').textContent=updateText||'Using bundled lists';
+}
+for(const id of ['autoRules','syncRules'])$('#'+id).onclick=async()=>{
+ if(!await unlocked())return;
+ const {autoLists}=await store.get('autoLists');
+ $('#syncStatus').textContent='Checking…';
+ const text=await chrome.runtime.sendMessage({type:'updateLists',action:id==='syncRules'?'now':autoLists?'off':'on'});
+ await updateLabel();if(text)$('#syncStatus').textContent=text
+};
+updateLabel();

@@ -11,3 +11,12 @@ QuietLeaf subset under CC BY-SA 3.0 https://creativecommons.org/licenses/by-sa/3
 
 The EasyList authors (https://easylist.to/) • https://easylist.to/easylist/easyprivacy.txt • ! Version: 202612301628 • ! Commit: 31b2eb1d4ca5faa1abf2923e479e641f63eab2cd
 QuietLeaf subset under CC BY-SA 3.0 https://creativecommons.org/licenses/by-sa/3.0/ — selected plain domains narrowed to third-party subresources, deduplicated and grouped, plus selected YouTube ad paths from EasyList. No endorsement implied.
+
+Fortress and site rules. Selected, deduplicated third-party host filters and simple ad selectors. Source snapshots and conversion scripts accompany the build.
+IndianList and Fanboy's Annoyance List, The EasyList authors, https://easylist.to/pages/licence.html (GPL-3.0)
+https://easylist-downloads.adblockplus.org/indianlist.txt
+https://easylist.to/easylist/fanboy-annoyance.txt
+AdGuard Base and Annoyances, AdguardTeam, GPL-3.0 https://github.com/AdguardTeam/AdguardFilters
+https://filters.adtidy.org/extension/chromium/filters/2.txt
+https://filters.adtidy.org/extension/chromium/filters/14.txt
+EasyList and EasyPrivacy contributions to Fortress and sites.json under GPL-3.0. See GPL-3.txt.

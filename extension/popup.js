@@ -15,10 +15,10 @@ async function render(){
   const data=(await chrome.storage.session.get(key))[key];
   $('matches').textContent=host&&data?data.count+' blocked request events':'';
   $('tools').disabled=!host;
-  const {networkSites=[],family}=await chrome.storage.local.get(['networkSites','family']);
-  const basic=networkSites.includes(host),control=$('networkOnly');
-  control.disabled=!host||!!paused||!!family;
-  control.textContent=family?'Family protection active':basic?'Restore page filtering':'Use network rules only';
+  const {networkSites=[],family,prefs:sitePrefs={}}=await chrome.storage.local.get(['networkSites','family','prefs']);
+  const globalBasic=sitePrefs.level==='basic',basic=globalBasic||networkSites.includes(host),control=$('networkOnly');
+  control.disabled=!host||!!paused||!!family||globalBasic;
+  control.textContent=family?'Family protection active':globalBasic?'Basic active · Change in dashboard':basic?'Restore page filtering':'Use network rules only';
   control.title='For this exact host. Applies on your next page load.';
   control.onclick=async()=>{
     if(!host||family||!await unlocked())return;
@@ -75,9 +75,15 @@ $('tools').onclick=async()=>{
  const [tab]=await chrome.tabs.query({active:true,currentWindow:true});
  if(!tab?.id)return;
  const status=await chrome.tabs.sendMessage(tab.id,'compatibilityStatus').catch(()=>null);
- if(!status?.popup&&!status?.video)return;
+ if(!status?.popup&&!status?.video&&!status?.layout)return;
  const banner=document.createElement('p');
  banner.setAttribute('role','status');
- banner.textContent=status.video?'Playback stalled. Automatic ad controls paused for this video.':'A popup was blocked recently. If sign-in or checkout failed, try Fix My Page before pausing protection.';
+ banner.textContent=status.layout?'Additional cosmetic filters paused for this page. Network protection remains active.':status.video?'Playback stalled. Automatic ad controls paused for this video.':'A popup was blocked recently. If sign-in or checkout failed, try Fix My Page before pausing protection.';
  $('host').after(banner);
 })();
+for(const id of ['pick','undoPick'])$(id).onclick=async()=>{
+ if(!await unlocked())return fail(Error('Unlock Family Mode first.'));
+ const [tab]=await chrome.tabs.query({active:true,currentWindow:true});
+ if(await chrome.tabs.sendMessage(tab.id,id).catch(()=>false))window.close();
+ else fail(Error('Enable page filtering and refresh this tab first.'))
+};

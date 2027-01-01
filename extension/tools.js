@@ -14,6 +14,8 @@ const allowed=x=>x.list!=='threat'&&x.origin===site&&x.type!=='main_frame'&&/^[a
 const match=x=>({initiatorDomains:[site],regexFilter:'^https?://'+x.host.replaceAll('.','\\.')+'[:/]',resourceTypes:[x.type]});
 const refs={
  ads:['QuietLeaf Ads','Advertising provider. Its requests may load ads or measure views.','विज्ञापन सेवा। यह विज्ञापन दिखा सकती है या व्यू गिन सकती है।'],
+ fortress:['Fortress','Optional advertising or analytics filter.','वैकल्पिक विज्ञापन फ़िल्टर।'],
+ fresh:['List updates','New third-party advertising or tracking domain.','नई ट्रैकिंग सेवा।'],
  easylist:['EasyList subset','Advertising domain or YouTube ad request.','विज्ञापन अनुरोध।'],
  easyprivacy:['EasyPrivacy subset','Third-party tracking or measurement endpoint.','ट्रैकिंग अनुरोध।'],
  light:['HaGeZi Multi LIGHT','Listed for ads, analytics, tracking or other unwanted activity. The exact purpose is unknown.','विज्ञापन, ट्रैकिंग या अन्य अवांछित गतिविधि की सूची में है। सटीक उद्देश्य अज्ञात है।'],

@@ -2,9 +2,9 @@
 function playbackGuard(prefs){
  let route,content,clip,timer,safe=false;
  const player=()=>document.getElementById('movie_player');
- let previous,key;
+ let previous,key,playlist;
  function videoKey(){
-   if(previous!==location.href){previous=location.href;key=location.pathname+'?v='+new URL(previous).searchParams.get('v')}
+   if(previous!==location.href){previous=location.href;const params=new URL(previous).searchParams;playlist=params.has('list');key=location.pathname+'?v='+params.get('v')}
    return key;
  }
  function reset(){
@@ -18,6 +18,9 @@ function playbackGuard(prefs){
    player()?.dispatchEvent(new Event('ql-safe'));
  }
  document.addEventListener('yt-navigate-start',reset);
+ document.addEventListener('yt-player-updated',()=>{
+   if(player()?.querySelector('.ytp-error')?.getClientRects().length)recover()
+ });
  window.addEventListener('pagehide',()=>clearTimeout(timer));
  document.addEventListener('yt-navigate-finish',()=>{if(route!==videoKey())reset()});
  for(const name of ['playing','waiting','error','seeking',...(prefs.gentle?[]:['loadeddata','timeupdate'])]){
@@ -31,6 +34,7 @@ function playbackGuard(prefs){
        clearTimeout(timer);timer=setTimeout(()=>{if(!v.paused&&(v.seeking||v.readyState<3))recover()},4500);return
      }
      if(name==='playing')clearTimeout(timer);
+     if(playlist)return;
      if(!prefs.gentle&&!player()?.classList.contains('ad-showing')&&v.readyState>=2&&!v.seeking&&v.duration>180&&Number.isFinite(v.duration)&&v.currentTime>0){
        content={len:v.duration,src:v.currentSrc};clip=null
      }
@@ -40,7 +44,7 @@ function playbackGuard(prefs){
  return (p,v)=>{
    if(route!==videoKey())reset();
    if(safe)return false;
-   if(!p||!v||!content||prefs.gentle||document.hidden||v.paused||v.seeking||v.readyState<2||
+   if(playlist||!p||!v||!content||prefs.gentle||document.hidden||v.paused||v.seeking||v.readyState<2||
       !p.classList.contains('ad-interrupting')||p.matches('.ytp-live,.ytp-remote,.ytp-player-minimized')||
       !p.querySelector('.ytp-ad-player-overlay-layout,.ytp-ad-duration-remaining,.ytp-ad-progress-list')||
       !v.currentSrc||v.currentSrc===content.src||!(v.duration>0&&v.duration<=120)||v.currentTime<0.05||

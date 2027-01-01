@@ -1,6 +1,8 @@
 const defaults={gentle:true,quiet:false,shorts:true,comments:true,related:true,autoplay:true,notifications:true,popups:true,redirects:true,cookies:true,sponsor:false,extras:true};
 let queue=Promise.resolve();
 async function handle(msg,sender){
+  if(msg.type==='updateLists'&&sender.url===chrome.runtime.getURL('dashboard.html'))return syncRules(msg.action);
+  if(msg.type==='pick'||msg.type==='undoPick')return pickRule(msg,sender);
   const url=new URL(sender.url);if(msg.type==='readMedia'||msg.type==='writeMedia'){mediaQueue=mediaQueue.catch(()=>{}).then(()=>media(msg,sender));return mediaQueue}
   if(msg==='resetCounters'&&sender.url===chrome.runtime.getURL('dashboard.html')){
     pendingCount=0;pendingAds=0;pendingPrivacy=0;pendingCompanies={};
@@ -12,11 +14,11 @@ async function handle(msg,sender){
     const paused=rules.some(r=>r.action.type==="allowAllRequests"&&r.condition.requestDomains?.some(d=>url.hostname===d||url.hostname.endsWith('.'+d)));
     if(msg==='enabled')return !paused;
     if(paused)return null;
-    const {prefs={},hidden={},family,networkSites=[]}=await chrome.storage.local.get(['prefs','hidden','family','networkSites']);
-    if(!family&&networkSites.includes(url.hostname))return null;
+    const {prefs={},hidden={},family,picked={},networkSites=[]}=await chrome.storage.local.get(['prefs','hidden','family','picked','networkSites']);
+    if(!family&&(prefs.level==='basic'||networkSites.includes(url.hostname)))return null;
     
     
-    return {...defaults,...prefs,...(prefs.level&&prefs.level!=='balanced'?{clean:true,redirects:true,popups:true}:{}),...(prefs?.student?{quiet:true,shorts:true,related:true,autoplay:true}:{}),...(prefs?.senior?{scam:true}:{}),...(family?{family:true,popups:true,redirects:true,notifications:true,scam:true}:{}),selectors:hidden[url.hostname]||[]};
+    return {...defaults,...prefs,picked:picked[url.hostname]||[],siteCSS:prefs.level==='fortress'?await siteRules(url.hostname):[],...(['fortress','strict','ghost'].includes(prefs.level)?{clean:true,redirects:true,popups:true}:{}),...(prefs?.student?{quiet:true,shorts:true,related:true,autoplay:true}:{}),...(prefs?.senior?{scam:true}:{}),...(family?{family:true,popups:true,redirects:true,notifications:true,scam:true}:{}),selectors:hidden[url.hostname]||[]};
   }
   if(msg.type==='record'&&['cookies','popup','redirect','skip','sponsor','notice','warnings'].includes(msg.key)){
     queue=queue.catch(()=>{}).then(async()=>{
@@ -50,7 +52,7 @@ chrome.runtime.onMessage.addListener((m,s,r)=>{handle(m,s).catch(()=>null).then(
 // Only retain hostname, type and rule references for this open tab.
 // No paths, query strings or request bodies are written to storage.
 const dnr=chrome.declarativeNetRequest,session=chrome.storage.session;
-const staticIds=new Set(['ads','light','threat','extra','strict','ghost','finger','mail','easylist','easyprivacy']);
+const staticIds=new Set(['ads','light','threat','extra','strict','ghost','finger','mail','easylist','easyprivacy','fortress','fresh']);
 let pendingCount=0, countTimer;
 let pendingAds=0,pendingPrivacy=0,pendingCompanies={};
 function bucket(s){
@@ -97,6 +99,7 @@ chrome.tabs.onUpdated.addListener((tab,info)=>{
  if(info.status==='loading')forget(tab);
 });
 dnr.onRuleMatchedDebug?.addListener(({rule,request:r})=>{
+ if(rule.rulesetId==='_dynamic'&&rule.ruleId>=1&&rule.ruleId<=90)rule={...rule,rulesetId:'fresh'};
  if(!staticIds.has(rule.rulesetId)||r.tabId<0)return;
  counted(rule,r);const tab=r.tabId;
  let origin,host;
@@ -163,8 +166,8 @@ chrome.alarms.get('maintenance').then(a=>{if(!a)chrome.alarms.create('maintenanc
 chrome.runtime.onInstalled.addListener(async()=>{
  const {prefs={},optionalLists=[]}=await chrome.storage.local.get(['prefs','optionalLists']);
  const ids=optionalLists.filter(k=>['mail','finger'].includes(k));
- if(['strict','ghost'].includes(prefs.level))ids.push('strict');
- if(prefs.level==='ghost')ids.push('ghost');
+ if(['strict','ghost','fortress'].includes(prefs.level))ids.push('strict');
+ if(['ghost','fortress'].includes(prefs.level))ids.push('ghost');if(prefs.level==='fortress')ids.push('fortress');
  if(ids.length)await chrome.declarativeNetRequest.updateEnabledRulesets({enableRulesetIds:ids});
 });
 chrome.alarms.onAlarm.addListener(async a=>{
@@ -181,3 +184,30 @@ chrome.alarms.onAlarm.addListener(async a=>{
  }
 });
 
+
+let sitesPromise;
+async function siteRules(host){
+ const db=await (sitesPromise??=fetch(chrome.runtime.getURL('sites.json')).then(r=>r.json()).catch(()=>({})));
+ const parts=host.split('.'),css=[];
+ for(let i=0;i<parts.length-1;i++){
+ const name=parts.slice(i).join('.');
+ if(Object.hasOwn(db,name))css.push(...db[name])
+ }
+ return css;
+}
+async function mayChange(){
+ const {family}=await chrome.storage.local.get('family');
+ return !family||(await session.get('until')).until>Date.now()
+}
+async function pickRule(m,s){
+ if(!await mayChange()||!s.tab||s.frameId!==0||!/^https?:/.test(s.url))return false;
+ const host=new URL(s.url).hostname;
+ if(new URL((await chrome.tabs.get(s.tab.id)).url).hostname!==host)return false;
+ const {picked={}}=await chrome.storage.local.get('picked');
+ const list=Object.hasOwn(picked,host)?picked[host]:[];
+ if(m.type==='undoPick')list.pop();
+ else if(typeof m.css==='string'&&m.css.length<600&&!/[{};,]/.test(m.css)&&list.length<50&&CSSsafe(m.css))list.push(m.css);else return false;
+ await chrome.storage.local.set({picked:{...picked,[host]:[...new Set(list)]}});return list
+}
+function CSSsafe(s){return s.split(' > ').every(t=>/^(?:#[a-zA-Z][\w-]*|[a-z][\w-]*:nth-of-type\([1-9]\d*\))$/.test(t))}
+importScripts('updates.js');
