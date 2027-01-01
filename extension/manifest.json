@@ -85,7 +85,10 @@
     ]
   },
   "background": {
-    "service_worker": "worker.js"
+    "scripts": [
+      "worker.js",
+      "updates.js"
+    ]
   },
   "content_scripts": [
     {
@@ -205,8 +208,6 @@
       "run_at": "document_idle"
     }
   ],
-  "minimum_chrome_version": "120",
-  "options_page": "dashboard.html",
   "host_permissions": [
     "http://*/*",
     "https://*/*"
@@ -217,5 +218,18 @@
   "version_name": "9.0 beta",
   "optional_permissions": [
     "browsingData"
-  ]
+  ],
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "quietleaf-dev@quietleaf.invalid",
+      "strict_min_version": "140.0"
+    },
+    "gecko_android": {
+      "strict_min_version": "140.0"
+    }
+  },
+  "options_ui": {
+    "page": "dashboard.html",
+    "open_in_tab": true
+  }
 }

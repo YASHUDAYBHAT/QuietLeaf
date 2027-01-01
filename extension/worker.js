@@ -131,7 +131,7 @@ chrome.alarms.onAlarm.addListener(async a=>{
  const tab=Number(a.name.slice(6));
  const rules=await dnr.getSessionRules();await dnr.updateSessionRules({removeRuleIds:rules.filter(r=>r.condition.tabIds?.includes(tab)).map(r=>r.id)});
 });
-chrome.storage.local.setAccessLevel({accessLevel:'TRUSTED_CONTEXTS'});
+chrome.storage.local.setAccessLevel?.({accessLevel:'TRUSTED_CONTEXTS'});
 chrome.storage.onChanged.addListener(async(changes,area)=>{
  if(area!=='local'||!(changes.prefs||changes.family||changes.hidden))return;
  if(changes.prefs?.newValue?.sponsor!==changes.prefs?.oldValue?.sponsor)await session.remove('sponsorStatus');
@@ -210,7 +210,7 @@ async function pickRule(m,s){
  await chrome.storage.local.set({picked:{...picked,[host]:[...new Set(list)]}});return list
 }
 function CSSsafe(s){return s.split(' > ').every(t=>/^(?:#[a-zA-Z][\w-]*|[a-z][\w-]*:nth-of-type\([1-9]\d*\))$/.test(t))}
-importScripts('updates.js');
+
 
 chrome.runtime.onInstalled.addListener(info=>{
  if(info.reason==='install')chrome.tabs.create({url:chrome.runtime.getURL('dashboard.html#welcome')})
