@@ -1,7 +1,7 @@
 // Isolated world. No player API calls, play/pause commands or page reloads.
 function playbackGuard(prefs){
  let progress,tracked;
- let route,content,clip,timer,safe=false;
+ let route,content,timer,safe=false;
  const player=()=>document.getElementById('movie_player');
  let previous,key,playlist;
  function videoKey(){
@@ -10,7 +10,7 @@ function playbackGuard(prefs){
  }
  function reset(){
    clearInterval(progress);tracked=null;delete document.documentElement?.dataset.qlReason;
-   delete document.documentElement?.dataset.qlPlayback;clearTimeout(timer);route=videoKey();content=clip=null;safe=false;
+   delete document.documentElement?.dataset.qlPlayback;clearTimeout(timer);route=videoKey();content=null;safe=false;
  }
  function recover(reason="player error"){
    clearTimeout(timer);
@@ -49,8 +49,8 @@ function playbackGuard(prefs){
        },prefs.eco?5000:3000)
      }
      if(playlist)return;
-     if(!prefs.gentle&&!player()?.matches('.ad-showing,.ad-interrupting')&&v.readyState>=2&&!v.seeking&&v.duration>180&&Number.isFinite(v.duration)&&v.currentTime>0){
-       content={len:v.duration,src:v.currentSrc};clip=null
+     if(!prefs.gentle&&!player()?.matches('.ad-showing,.ad-interrupting')&&v.readyState>=2&&!v.seeking&&v.duration>180&&Number.isFinite(v.duration)&&v.currentTime>2&&v.currentSrc&&!v.srcObject){
+       content={len:v.duration,src:v.currentSrc}
      }
    },true)
  }
@@ -58,16 +58,7 @@ function playbackGuard(prefs){
  return (p,v)=>{
    if(route!==videoKey())reset();
    if(safe)return false;
-   if(playlist||!p||!v||!content||prefs.gentle||document.hidden||v.paused||v.seeking||v.readyState<2||
-      !p.classList.contains('ad-interrupting')||p.matches('.ytp-live,.ytp-remote,.ytp-player-minimized')||
-      !p.querySelector('.ytp-ad-player-overlay-layout,.ytp-ad-duration-remaining,.ytp-ad-progress-list')||
-      !v.currentSrc||v.currentSrc===content.src||!(v.duration>0&&v.duration<=120)||v.currentTime<0.05||
-      !v.seekable.length||v.seekable.end(v.seekable.length-1)<v.duration-.1)return true;
-   if(!clip||clip.src!==v.currentSrc||clip.len!==v.duration){
-     clip={src:v.currentSrc,len:v.duration};
-     try{v.currentTime=v.duration}catch{recover()}
-   }
+   if(!playlist&&!prefs.gentle&&p&&v&&content)detectBreak(p,v,content,true,recover);
    return !safe;
  }
 }
-

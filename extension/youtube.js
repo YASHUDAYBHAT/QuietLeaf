@@ -18,11 +18,11 @@
     const player=document.querySelector('#movie_player:is(.ad-showing,.ad-interrupting)');
     const video=player?.querySelector('video.html5-main-video');
     if(saved && (video!==saved.video || video.currentSrc!==saved.src)) restore();
-    if(!guard(player,video)){restore();return false}
     if(!player)return;
     if(trySkip(player,true))return;
+    if(!guard(player,video)){restore();return false}
     // Mute marked ads without shortening the time available to load content.
-    // Never seek, force playback, hide the video, or block media segments.
+    // The mute fallback never seeks, forces playback, hide the video, or block media segments.
     if(!video || saved || video.paused || video.readyState<2 ||
        !Number.isFinite(video.duration) ||
        !player.querySelector('.ytp-ad-duration-remaining,.ytp-ad-text.ytp-ad-preview-text,.ytp-ad-player-overlay-layout')?.getClientRects().length) return;
