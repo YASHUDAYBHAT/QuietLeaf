@@ -21,10 +21,11 @@
     if(!player||player.matches('.ytp-remote,.ytp-player-minimized')||video?.error||video?.seeking||
        player.querySelector('.ytp-error')?.getClientRects().length){restore();return}
     if(trySkip(player,true)){restore();return}
-    const indicator=player.querySelector('.ytp-ad-duration-remaining,.ytp-ad-text.ytp-ad-preview-text,.ytp-ad-player-overlay-layout');
-    const visible=indicator?.getClientRects().length&&indicator.checkVisibility({checkOpacity:true,checkVisibilityCSS:true});
+    const indicators=player.querySelectorAll('.ytp-ad-duration-remaining,.ytp-ad-preview-text,.ytp-ad-player-overlay-layout,.ytp-ad-simple-ad-badge');
+    const visible=Array.from(indicators).some(el=>el.getClientRects().length&&el.checkVisibility({checkOpacity:true,checkVisibilityCSS:true}));
     if(saved&&!visible)restore();
     if(!guard(player,video)){restore();return false}
+    if(video?.seeking)return;
     // Mute marked ads without shortening the time available to load content.
     // The mute fallback never seeks, forces playback, hides the video, or blocks media segments.
     if(!video || saved || video.paused || video.readyState<2 ||
@@ -38,7 +39,7 @@
   let observed,timer,active=false;
   function schedule(){
     if(!active||timer||document.hidden)return;
-    timer=setTimeout(()=>{timer=null;if(active&&check()===false)stop()},prefs.eco?350:100);
+    timer=setTimeout(()=>{timer=null;if(active&&check()===false)stop()},prefs.eco?250:60);
   }
   const ads=new MutationObserver(schedule);
   function stop(){active=false;ads.disconnect();clearTimeout(timer);timer=null;restore()}
@@ -63,7 +64,7 @@
     state()
   }
   for(const type of ['yt-navigate-finish','DOMContentLoaded','visibilitychange'])document.addEventListener(type,attach);
-  for(const type of ['playing','loadedmetadata','seeked'])document.addEventListener(type,e=>{
+  for(const type of ['loadstart','loadedmetadata','canplay','playing','seeked'])document.addEventListener(type,e=>{
     if(e.target.matches?.('#movie_player video.html5-main-video'))attach()
   },true);
   let lastProbe=0;

@@ -831,5 +831,28 @@
         "youtube-nocookie.com"
       ]
     }
+  },
+  {
+    "id": 33,
+    "priority": 1,
+    "action": {
+      "type": "block"
+    },
+    "condition": {
+      "initiatorDomains": [
+        "youtube.com",
+        "youtube-nocookie.com"
+      ],
+      "requestDomains": [
+        "youtube.com",
+        "youtube-nocookie.com"
+      ],
+      "regexFilter": "^https://([a-z0-9-]+[.])*youtube(-nocookie)?[.]com/(pagead/ads|pagead/adserver/ads|api/ads/preroll|adserver/preroll)([?]|$)",
+      "resourceTypes": [
+        "xmlhttprequest",
+        "script",
+        "sub_frame"
+      ]
+    }
   }
 ]

@@ -12,7 +12,7 @@ const detectBreak=(()=>{
  return (root,v,content,yt,halt)=>{
   if(document.hidden||document.documentElement.dataset.qlPlayback==='compatibility'||
      !v.isConnected||v.paused||v.ended||v.seeking||v.error||v.mediaKeys||v.srcObject||
-     v.readyState<3||!v.currentSrc||v.currentSrc===content.src||!(content.len>180)||
+     v.readyState<3||!v.currentSrc||(content.clip?v.currentSrc!==content.clip:v.currentSrc===content.src)||!(content.len>180)||
      !(v.duration>=3&&v.duration<=120&&v.currentTime>.05&&v.currentTime<v.duration-1)||
      root.matches('.ytp-live,.ytp-remote,.ytp-player-minimized,.vjs-live,[data-live="true"]')||
      !root.matches(yt?'.ad-interrupting':breakState)||root.querySelectorAll('video').length!==1)return;
