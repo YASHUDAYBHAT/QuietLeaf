@@ -44,7 +44,8 @@ function explain(){
   const n=document.createElement('details');list.append(n);
   display(n,x.host+' · '+x.type+' × '+x.n,'summary');
   const ref=refs[x.list];const hi=el('lang').value==='hi';
-  if(x.list==='extra')display(n,x.id===1?(hi?'यह सेवा क्रिप्टो माइनिंग के लिए आपके प्रोसेसर का इस्तेमाल कर सकती है।':'This service can use your processor to mine cryptocurrency.'):(hi?'यह सोशल मीडिया विजेट दूसरी साइट पर आपकी गतिविधि देख सकता है।':'This social widget can share your visit with its provider.'));
+  if(x.list==='extra'&&x.id>=4)display(n,x.id===4||x.id===8?(hi?'यह सेवा गतिविधि या त्रुटि रिपोर्ट प्राप्त कर सकती है।':'This third party can receive activity or error reports.'):(hi?'विज्ञापन स्क्रिप्ट।':'Script matching an advertising path.'));
+  else if(x.list==='extra')display(n,x.id===1?(hi?'यह सेवा क्रिप्टो माइनिंग के लिए आपके प्रोसेसर का इस्तेमाल कर सकती है।':'This service can use your processor to mine cryptocurrency.'):(hi?'यह सोशल मीडिया विजेट दूसरी साइट पर आपकी गतिविधि देख सकता है।':'This social widget can share your visit with its provider.'));
   else display(n,ref[hi?2:1]);
   display(n,ref[0]+' · #'+x.id+' · '+x.origin);
   if(allowed(x))btn(n,hi?'इस होस्ट और प्रकार को अनुमति दें':'Allow this host and type',async()=>{await save([x]);text('Saved. Refresh the site to apply.')});

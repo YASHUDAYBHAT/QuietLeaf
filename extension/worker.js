@@ -2,6 +2,11 @@ const defaults={quiet:false,shorts:true,comments:true,related:true,autoplay:true
 let queue=Promise.resolve();
 async function handle(msg,sender){
   const url=new URL(sender.url);
+  if(msg==='resetCounters'&&sender.url===chrome.runtime.getURL('dashboard.html')){
+    pendingCount=0;
+    queue=queue.catch(()=>{}).then(()=>chrome.storage.local.remove('stats'));
+    return queue;
+  }
   if(msg==='enabled'||msg==='config'){
     const rules=await chrome.declarativeNetRequest.getDynamicRules();
     const paused=rules.some(r=>r.action.type==="allowAllRequests"&&r.condition.requestDomains?.some(d=>url.hostname===d||url.hostname.endsWith('.'+d)));
@@ -21,22 +26,43 @@ async function handle(msg,sender){
     });
     return queue;
   }
-  if(msg.type==='sponsor'&&url.origin==='https://www.youtube.com'&&url.pathname==='/watch'&&url.searchParams.get('v')===msg.id&&/^[\w-]{11}$/.test(msg.id)){
+  if(msg.type==='sponsor'&&url.origin==='https://www.youtube.com'&&sender.frameId===0&&/^[\w-]{11}$/.test(msg.id)){
+    const page=new URL((await chrome.tabs.get(sender.tab.id)).url);
+    if(page.origin!==url.origin||page.pathname!=='/watch'||page.searchParams.get('v')!==msg.id)return null;
     const {prefs}=await chrome.storage.local.get('prefs');
     if(!prefs?.sponsor)return [];
     const hash=new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(msg.id)));
     const prefix=Array.from(hash.slice(0,2),v=>v.toString(16).padStart(2,'0')).join('');
     const r=await fetch('https://sponsor.ajay.app/api/skipSegments/'+prefix+'?category=sponsor',{credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(6000)});
-    if(!r.ok)return [];
+    if(r.status===404)return [];if(!r.ok)return null;
     return (await r.json()).find(v=>v.videoID===msg.id)?.segments?.filter(s=>s.category==='sponsor'&&s.actionType==='skip').map(s=>s.segment)||[];
   }
 }
-chrome.runtime.onMessage.addListener((m,s,r)=>{handle(m,s).then(r).catch(()=>r(null));return true});
+chrome.runtime.onMessage.addListener((m,s,r)=>{handle(m,s).catch(()=>null).then(result=>{
+ if(m?.type==='sponsor'&&s.url?.startsWith('https://www.youtube.com/')){
+  session.set({sponsorStatus:!Array.isArray(result)?'Lookup failed':result.length?result.length+(result.length===1?' sponsor segment':' sponsor segments')+' found on last lookup':'No sponsor segments on last lookup'});
+ }
+ r(result)
+});return true});
 
 // Only retain hostname, type and rule references for this open tab.
 // No paths, query strings or request bodies are written to storage.
 const dnr=chrome.declarativeNetRequest,session=chrome.storage.session;
 const staticIds=new Set(['ads','light','threat','extra']);
+let pendingCount=0, countTimer;
+function counted(){
+ pendingCount++;
+ if(countTimer)return;
+ countTimer=setTimeout(()=>{
+   countTimer=null;
+   const n=pendingCount;pendingCount=0;
+   queue=queue.catch(()=>{}).then(async()=>{
+     const {stats={}}=await chrome.storage.local.get('stats');
+     stats.network=(stats.network||0)+n;
+     await chrome.storage.local.set({stats});
+   });
+ },350);
+}
 const logs=new Map(),flushTimers=new Map();
 function forget(tab){
  clearTimeout(flushTimers.get(tab));flushTimers.delete(tab);
@@ -53,7 +79,7 @@ chrome.tabs.onUpdated.addListener((tab,info)=>{
 });
 dnr.onRuleMatchedDebug?.addListener(({rule,request:r})=>{
  if(!staticIds.has(rule.rulesetId)||r.tabId<0)return;
- const tab=r.tabId;
+ counted();const tab=r.tabId;
  let origin,host;
  try{host=new URL(r.url).hostname;origin=r.type==='main_frame'?host:new URL(r.initiator).hostname}catch{return}
  if(!host||!origin)return;
@@ -86,6 +112,7 @@ chrome.alarms.onAlarm.addListener(async a=>{
 chrome.storage.local.setAccessLevel({accessLevel:'TRUSTED_CONTEXTS'});
 chrome.storage.onChanged.addListener(async(changes,area)=>{
  if(area!=='local'||!(changes.prefs||changes.family||changes.hidden))return;
+ if(changes.prefs?.newValue?.sponsor!==changes.prefs?.oldValue?.sponsor)await session.remove('sponsorStatus');
  for(const tab of await chrome.tabs.query({url:['http://*/*','https://*/*']})){
    chrome.tabs.sendMessage(tab.id,'settingsChanged').catch(()=>{});
  }

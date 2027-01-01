@@ -42,7 +42,7 @@ chrome.runtime.sendMessage('config').then(prefs=>{
   const observer=new MutationObserver(state);
   function attach(){
     const player=document.getElementById('movie_player');
-    if(player===observed)return;
+    if(player===observed){state();return}
     observer.disconnect();observed=player;
     if(player)observer.observe(player,{attributes:true,attributeFilter:['class']});
     state();
@@ -51,10 +51,10 @@ chrome.runtime.sendMessage('config').then(prefs=>{
   document.addEventListener('loadedmetadata',attach,true);
   document.addEventListener('DOMContentLoaded',attach);
   attach();
-  window.addEventListener('pagehide',restore);
+  window.addEventListener('pagehide',()=>{clearInterval(timer);restore()});
   document.addEventListener('yt-navigate-start',restore);
   document.addEventListener('loadstart',event=>{if(event.target===saved?.video)restore()},true);
-  window.addEventListener('pageshow',check);
+  window.addEventListener('pageshow',attach);
   document.addEventListener('ql-safe',()=>{restore();clearInterval(timer)},true);
   check();
 }).catch(()=>{});

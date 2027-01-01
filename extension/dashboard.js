@@ -12,7 +12,7 @@ async function refresh(){
  for(const input of document.querySelectorAll('label input'))input.checked=prefs[input.id]??!['quiet','sponsor','news','eco','gentle','senior','student'].includes(input.id);
  document.body.classList.toggle('large',!!prefs.senior);
  $('#numbers').replaceChildren();
- for(const [label,value] of [['Skip clicks',stats.skip],['Sponsors',stats.sponsor],['Cookie rejects',stats.cookies],['Popup blocks',stats.popup],['Prompt dismissals',stats.notice]]){
+ for(const [label,value] of [['Requests blocked',stats.network],['Skip clicks',stats.skip],['Sponsor skips',stats.sponsor],['Cookie rejects',stats.cookies],['Popup blocks',stats.popup],['Prompt dismissals',stats.notice]]){
  const div=document.createElement('div'),b=document.createElement('strong');b.textContent=value||0;div.append(b,label);$('#numbers').append(div)}
  $('#saved').replaceChildren();
  for(const [host,list] of Object.entries(hidden)){const b=document.createElement('button');b.textContent=host;b.onclick=()=>{$('#host').value=host;$('#css').value=list.join('\n')};$('#saved').append(b)}
@@ -34,8 +34,17 @@ $('form').onsubmit=async e=>{
  if(!/^[a-z0-9.-]+\.[a-z0-9-]+$/.test(host)||list.some(s=>/[{}]/.test(s)||!CSS.supports('selector('+s+')')))return note('Check the hostname and selectors.');
  const {hidden={}}=await store.get('hidden');if(list.length)hidden[host]=list;else delete hidden[host];await store.set({hidden});note('Site rules saved');
 };
-$('#reset').onclick=async()=>{if(await unlocked())await store.remove('stats')};
-chrome.storage.onChanged.addListener((changes,area)=>{if(area==='local')refresh()});refresh().then(familyPanel);
+$('#reset').onclick=async()=>{if(await unlocked())await chrome.runtime.sendMessage('resetCounters')};
+async function status(){
+ const {prefs={}}=await store.get('prefs');
+ const {sponsorStatus}=await chrome.storage.session.get('sponsorStatus');
+ $('#sponsorState').textContent='SponsorBlock • '+(!prefs.sponsor?'Off':sponsorStatus||'Ready for a YouTube video');
+}
+status();
+chrome.storage.onChanged.addListener((changes,area)=>{
+ if(area==='local')refresh();
+ if(changes.prefs||changes.sponsorStatus)status()
+});refresh().then(familyPanel);
 setInterval(async()=>{if(!await unlocked()){
  if(document.getElementById('pin').hidden)await familyPanel();
  document.querySelectorAll('main input,main button,main textarea').forEach(n=>{if(!n.closest('#familyPanel'))n.disabled=true})}},10000);
