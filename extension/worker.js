@@ -130,6 +130,34 @@ chrome.tabs.onRemoved.addListener(async tab=>{
 chrome.tabs.onUpdated.addListener((tab,info)=>{
  if(info.status==='loading')forget(tab);
 });
+dnr.onRuleMatchedDebug?.addListener(({rule,request:r})=>{
+ if(rule.rulesetId==='_dynamic'&&rule.ruleId>=1&&rule.ruleId<=90)rule={...rule,rulesetId:'fresh'};
+ if(!staticIds.has(rule.rulesetId)||r.tabId<0)return;
+ counted(rule,r);const tab=r.tabId;
+ let origin,host;
+ try{host=new URL(r.url).hostname;origin=r.type==='main_frame'?host:new URL(r.initiator).hostname}catch{return}
+ if(!host||!origin)return;
+ let log=logs.get(tab);
+ if(!log){
+  const first={count:0,items:[]};log=first;logs.set(tab,first);
+  session.get('log'+tab).then(data=>{
+    const prev=data['log'+tab];
+    if(!prev||logs.get(tab)!==first)return;
+    first.count+=prev.count;
+    for(const item of prev.items){
+      const hit=first.items.find(x=>x.host===item.host&&x.type===item.type&&x.origin===item.origin&&x.list===item.list&&x.id===item.id);
+      if(hit)hit.n+=item.n;else if(first.items.length<120)first.items.push(item);
+    }
+  });
+ }
+ log.count++;
+ const found=log.items.find(x=>x.host===host&&x.type===r.type&&x.origin===origin&&x.list===rule.rulesetId&&x.id===rule.ruleId);
+ if(found)found.n++;
+ else if(log.items.length<120)log.items.push({host,origin,type:r.type,list:rule.rulesetId,id:rule.ruleId,n:1});
+ if(!flushTimers.has(tab))flushTimers.set(tab,setTimeout(()=>{
+  flushTimers.delete(tab);session.set({['log'+tab]:log});
+ },200));
+});
 chrome.alarms.onAlarm.addListener(async a=>{
  if(!a.name.startsWith('trial-'))return;
  const tab=Number(a.name.slice(6));
