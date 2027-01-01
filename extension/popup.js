@@ -23,17 +23,17 @@ async function render(){
   videoControl.onclick=async()=>{
    if(!host||!await unlocked())return fail(Error('Unlock Family Mode first.'));
    await chrome.storage.local.set({playbackSites:passive?playbackSites.filter(h=>h!==host):[...playbackSites,host]});
-   await render();$('error').textContent='Saved for this host. Applies on next page load.'
+   await render();$('error').textContent='Settings applied ✓'
   };
   const {networkSites=[],family,prefs:sitePrefs={}}=await chrome.storage.local.get(['networkSites','family','prefs']);
   const globalBasic=sitePrefs.level==='basic',basic=globalBasic||networkSites.includes(host),control=$('networkOnly');
   control.disabled=!host||!!paused||!!family||globalBasic;
   control.textContent=family?'Family protection active':globalBasic?'Basic active · Change in dashboard':basic?'Restore page filtering':'Use network rules only';
-  control.title='For this exact host. Applies on your next page load.';
+  control.title='For this exact host. Busy pages keep their current session.';
   control.onclick=async()=>{
     if(!host||family||!await unlocked())return;
     await chrome.storage.local.set({networkSites:basic?networkSites.filter(h=>h!==host):[...networkSites,host]});
-    await render();$('error').textContent='Saved. Applies on the next page load.';
+    await render();$('error').textContent='Settings applied ✓';
   };
   $('state').textContent = !host?'Site unavailable':paused?'Blocking paused':basic&&!family?'Network only':'Protected';
   $('count').textContent = 'Paused sites ('+rules.length+')';
@@ -46,7 +46,7 @@ async function render(){
   }
   const b=$('toggle');
   b.disabled=!host;
-  b.title=!host?'No website selected':paused?'Resume on '+domain(paused):'Pause on this site and its subdomains � reloads this tab';
+  b.title=!host?'No website selected':paused?'Resume on '+domain(paused):'Pause on this site and its subdomains � refreshes safe pages';
   b.setAttribute('aria-label',b.title);b.setAttribute('aria-pressed',String(!!host&&!paused));
   $('hero').classList.toggle('off',!!paused||!host);
   $('playStatus').textContent=paused?'Site paused':basic&&!family?'Network filtering only':passive?'Player controls suspended':'Player controls available';
@@ -62,7 +62,11 @@ async function change(update){
   $('error').textContent='';
   if(!await unlocked())return fail(Error('Unlock Family Mode in Settings.'));
   document.querySelectorAll('#toggle,#list button').forEach(b=>b.disabled=true);
-  try{await net.updateDynamicRules(update);const [tab]=await chrome.tabs.query({active:true,currentWindow:true});if(tab?.id&&/^https?:/.test(tab.url))await chrome.tabs.reload(tab.id)}catch(e){fail(e)}
+  try{
+    const rule=update.addRules?.[0]||(await net.getDynamicRules()).find(r=>update.removeRuleIds?.includes(r.id));
+    await net.updateDynamicRules(update);
+    if(rule)await chrome.runtime.sendMessage({type:'applySite',host:domain(rule),sub:true});
+    $('error').textContent='Settings applied ✓'}catch(e){fail(e)}
   await render().catch(fail);
 }
 
@@ -71,7 +75,7 @@ async function mode(){
  const {prefs={}}=await chrome.storage.local.get('prefs');
  $('focus').textContent='Quiet Mode · '+(prefs.quiet?'On':'Off');
  $('focus').setAttribute('aria-pressed',String(!!prefs.quiet));
- $('focus').onclick=async()=>{if(!await unlocked())return fail(Error('Unlock Family Mode in Settings.'));await chrome.storage.local.set({prefs:{...prefs,quiet:!prefs.quiet}})};
+ $('focus').onclick=async()=>{if(!await unlocked())return fail(Error('Unlock Family Mode in Settings.'));if(await chrome.runtime.sendMessage({type:'setOption',key:'quiet',value:!prefs.quiet}))$('error').textContent='Settings applied ✓'};
 }
 $('dash').onclick=()=>chrome.runtime.openOptionsPage();
 $('tools').onclick=async()=>{
@@ -103,7 +107,7 @@ function paintActivity(){
 }
 
 for(const key of Object.keys(QL.levels))$('level').add(new Option(key[0].toUpperCase()+key.slice(1),key));
-$('level').onchange=async()=>{try{await QL.setMode($('level').value);await render();$('error').textContent='Saved for all sites. Refresh to apply page settings.'}catch(e){fail(e);syncQuick()}};
+$('level').onchange=async()=>{try{await QL.setMode($('level').value);await render();$('error').textContent='Settings applied ✓'}catch(e){fail(e);syncQuick()}};
 $('settings').onclick=()=>chrome.tabs.create({url:chrome.runtime.getURL('dashboard.html#settings')});
 const opts={quick:{cookies:'Reject optional cookies',scam:'Scam Shield',eco:'Low power'},videoOptions:{cinema:'Cinema Mode',shorts:'Hide Shorts',related:'Hide recommendations',comments:'Hide comments',volume:'Remember volume',speed:'Remember speed',gentle:'Playback compatibility',sponsor:'Skip creator sponsorships'}};
 for(const [group,items] of Object.entries(opts))for(const [key,name] of Object.entries(items)){
@@ -113,9 +117,7 @@ for(const [group,items] of Object.entries(opts))for(const [key,name] of Object.e
  const {prefs={}}=await chrome.storage.local.get('prefs');
  if(!await unlocked()){fail(Error('Unlock Family Mode first.'));return syncQuick()}
  if(key==='sponsor'&&b.checked&&!confirm('SponsorBlock sends a short video hash prefix to sponsor.ajay.app, which sees your IP. Enable?'))return syncQuick();
- const extra=b.checked&&['shorts','related','comments'].includes(key)?{quiet:true}:{};
- await chrome.storage.local.set({prefs:{...prefs,...extra,[key]:b.checked}});
- $('error').textContent='Saved globally. Refresh open tabs to apply.'
+ $('error').textContent=await chrome.runtime.sendMessage({type:'setOption',key,value:b.checked})?'Settings applied ✓':'Could not save settings'
  }
 }
 async function syncQuick(){

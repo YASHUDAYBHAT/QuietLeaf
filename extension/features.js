@@ -53,14 +53,19 @@ document.addEventListener('ql-guard',e=>{
  record(e.detail);
 });
 let id='',segments=[],seen=new Set(),generation=0;
-chrome.runtime.onMessage.addListener((message)=>{
- if(message==='settingsChanged')refreshSettings();
-});
-async function refreshSettings(){
-   const next=await send('config');if(!next)return;
-   if(next.sponsor!==c.sponsor){segments=[];id='';generation++}
-   c=next;apply();if(yt)updateVideo();
-}
+globalThis.qlApply=next=>{
+   const previous={...c};
+   if(!next||next.sponsor!==c.sponsor||next.passive!==c.passive){segments=[];id='';generation++}
+   for(const k of Object.keys(c))delete c[k];
+   Object.assign(c,next||{disabled:true,passive:true,clean:false,scam:false,placements:false});
+   apply();
+   if(!next)style.textContent='';
+   globalThis.qlIndia?.();globalThis.qlCinema?.(previous);
+   globalThis.qlPlacements?.();
+   globalThis.qlYoutubeStyle?.();
+   if(yt&&next)updateVideo();
+   govern()
+};
 const clicked=new WeakSet();
 const destinations=new Set();
 window.navigation?.addEventListener('navigate',e=>{
@@ -89,7 +94,7 @@ const obs=new MutationObserver(records=>{
 });
 function govern(){
  obs.disconnect();clearTimeout(task);task=null;
- if(document.hidden)return;
+ if(c.disabled||document.hidden)return;
  obs.observe(document.documentElement,{subtree:true,childList:true});scan();checkLayout()
 }
 document.addEventListener('visibilitychange',govern);govern();

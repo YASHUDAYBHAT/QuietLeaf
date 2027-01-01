@@ -3,6 +3,7 @@
   const style=document.createElement('style');
   style.textContent='ytd-promoted-video-renderer,ytd-search-pyv-renderer,ytd-action-companion-ad-renderer,ytd-banner-promo-renderer,ytd-ad-slot-renderer,ytd-promoted-sparkles-web-renderer,ytd-in-feed-ad-layout-renderer,ytd-display-ad-renderer,ytd-companion-slot-renderer,#player-ads,ytd-rich-item-renderer:has(ytd-ad-slot-renderer){display:none!important}';
   (document.head||document.documentElement).append(style);
+  globalThis.qlYoutubeStyle=()=>{style.disabled=!!prefs.disabled};
   if(prefs.passive)return;
   const guard=playbackGuard(prefs);
   let saved;
@@ -13,7 +14,7 @@
     
     if(video.muted) video.muted=muted;
   }
-  function check(){
+  function check(){if(prefs.passive){restore();return}
     const player=document.querySelector('#movie_player.ad-showing');
     const video=player?.querySelector('video.html5-main-video');
     if(saved && (video!==saved.video || video.currentSrc!==saved.src)) restore();

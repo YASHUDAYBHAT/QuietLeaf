@@ -19,7 +19,7 @@
  if(!prefs)return;
  const host=location.hostname;
  const belongs=(domain,h=host)=>h===domain||h.endsWith('.'+domain);
- if(prefs.india!==false){
+ {
    const packs=[
     [['indiatimes.com','timesofindia.com','hindustantimes.com','indianexpress.com','ndtv.com','thehindu.com'],'.o-advert,.adContainer,.ad-container,.adsbox,.adbox,[id^="adslot"],.advertisement,.ad_wrapper'],
     [['cricbuzz.com','espncricinfo.com','iplt20.com','espn.in','sports.ndtv.com','sportstar.thehindu.com'],'.cb-ad,.ad-unit,.ad-container,.cb-ad-unit,.cb-ad-container,.adslot,.ad-container,.ds-ad-wrapper,[data-ad-unit]'],
@@ -27,7 +27,7 @@
     [['aajtak.in','bhaskar.com','jagran.com','amarujala.com','eenadu.net','manoramaonline.com','mathrubhumi.com','vikatan.com','anandabazar.com','lokmat.com'],'.ad-wrap,.horz-ad.ad-sm,.ad-728-fblc,.ad-block-680,.ad-300-fblc,.ad-300-f-nt.addiv,.itgdAdsPlaceholder,.ad__sticky,.inner-ad-section,.ads-box,.ad_container,.advertisement,.adsbygoogle,[id^="div-gpt-ad"],.adHolder']
    ];
    for(const [sites,selector] of packs)if(sites.some(d=>belongs(d))){
-     const style=document.createElement('style');style.dataset.quietleaf='india';style.textContent=selector+'{display:none!important}';(document.head||document.documentElement).append(style);
+     const style=document.createElement('style');style.dataset.quietleaf='india';style.disabled=prefs.india===false;globalThis.qlIndia=()=>{style.disabled=!!prefs.disabled||prefs.india===false};style.textContent=selector+'{display:none!important}';(document.head||document.documentElement).append(style);
    }
  }
  if(prefs.student&&host==='www.youtube.com'){
@@ -63,7 +63,7 @@
    return '';
  }
  const alert=risk(host);if(alert)warn(alert);
- function virus(){
+ function virus(){if(prefs.disabled||prefs.scam===false&&!prefs.family)return;
    if(shown||!document.body)return;
    for(const node of document.querySelectorAll('dialog[open],[role="alertdialog"],[role="dialog"],[role="alert"],.modal.show')){
     const t=node.textContent.slice(0,1600);
@@ -77,6 +77,7 @@
  timer=setTimeout(()=>{timer=null;virus();if(shown)observer.disconnect()},prefs.eco?4000:1800)});
  observer.observe(document.documentElement,{childList:true,subtree:true});virus();
  document.addEventListener('click',e=>{
+   if(prefs.disabled||prefs.scam===false&&!prefs.family)return;
    const a=e.target.closest?.('a[href],button');if(!a)return;
    const u=typeof a.href==='string'&&a.href?new URL(a.href):null;
    if(prefs.india!==false&&u?.protocol==='upi:'&&u.hostname==='pay'){

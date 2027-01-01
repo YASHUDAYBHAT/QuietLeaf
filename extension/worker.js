@@ -19,6 +19,17 @@ async function limitedText(response,limit){
 async function handle(msg,sender){
   if(sender.id!==chrome.runtime.id||!msg||!sender.url)return null;
   if(sender.tab?.incognito&&['record','pick','undoPick','sponsor','readMedia','writeMedia'].includes(msg.type))return null;
+  if(['popup.html','dashboard.html','tools.html'].some(p=>sender.url.split('#')[0]===chrome.runtime.getURL(p))){
+    if(msg.type==='applySite'&&typeof msg.host==='string'&&/^[a-z0-9.-]+$/i.test(msg.host))return applySettings([msg.host],true,!!msg.sub);
+    if(msg.type==='setOption'&&/^[a-z][A-Za-z]{1,30}$/.test(msg.key)&&typeof msg.value==='boolean'){
+      return prefWrites=prefWrites.catch(()=>{}).then(async()=>{
+        if(!await mayChange())return false;
+        const {prefs={}}=await chrome.storage.local.get('prefs');
+        await chrome.storage.local.set({prefs:{...prefs,...(msg.value&&['shorts','related','comments'].includes(msg.key)?{quiet:true}:{}),[msg.key]:msg.value}});
+        return true
+      })
+    }
+  }
   if(msg.type==='updateLists'&&['now','off','on','rollback'].includes(msg.action)&&sender.url===chrome.runtime.getURL('dashboard.html'))return syncRules(msg.action);
   if(msg.type==='pick'||msg.type==='undoPick')return pickRule(msg,sender);
   const url=new URL(sender.url);if(msg.type==='readMedia'||msg.type==='writeMedia'){mediaQueue=mediaQueue.catch(()=>{}).then(()=>media(msg,sender));return mediaQueue}
@@ -125,14 +136,32 @@ chrome.alarms.onAlarm.addListener(async a=>{
  const rules=await dnr.getSessionRules();await dnr.updateSessionRules({removeRuleIds:rules.filter(r=>r.condition.tabIds?.includes(tab)).map(r=>r.id)});
 });
 chrome.storage.local.setAccessLevel({accessLevel:'TRUSTED_CONTEXTS'});
-chrome.storage.onChanged.addListener(async(changes,area)=>{
- if(area!=='local'||!(changes.prefs||changes.family||changes.hidden))return;
- if(changes.prefs?.newValue?.sponsor!==changes.prefs?.oldValue?.sponsor)await session.remove('sponsorStatus');
- for(const tab of await chrome.tabs.query({url:['http://*/*','https://*/*']})){
-   chrome.tabs.sendMessage(tab.id,'settingsChanged').catch(()=>{});
- }
-});
 
+async function applySettings(domains,refresh,sub=false){
+ const {prefs={}}=await chrome.storage.local.get('prefs');
+ const tabs=await chrome.tabs.query({url:['http://*/*','https://*/*']});
+ await Promise.all(tabs.map(async t=>{
+  if(!t.url||t.discarded||t.pendingUrl)return;
+  const host=new URL(t.url).hostname;
+  if(domains&&!domains.some(h=>host===h||sub&&host.endsWith('.'+h)))return;
+  await chrome.tabs.sendMessage(t.id,{type:'smartApply',url:t.url,refresh,auto:prefs.autoRefresh!==false},{frameId:0}).catch(()=>{});
+ }))
+}
+chrome.storage.onChanged.addListener(async(changes,area)=>{
+ if(area!=='local')return;
+ const {prefs,networkSites,playbackSites,hidden}=changes;
+ if(prefs?.newValue?.sponsor!==prefs?.oldValue?.sponsor)await session.remove('sponsorStatus');
+ if(prefs||changes.family){
+  const keys=['level','scam','spam','gentle','eco','student'];
+  return applySettings(null,keys.some(k=>prefs?.oldValue?.[k]!==prefs?.newValue?.[k]))
+ }
+ for(const c of [networkSites,playbackSites])if(c){
+  const a=c.oldValue||[],b=c.newValue||[];
+  await applySettings([...a,...b].filter(h=>a.includes(h)!==b.includes(h)),true)
+ }
+ if(hidden)await applySettings(Object.keys({...hidden.oldValue,...hidden.newValue}),false)
+});
+let prefWrites=Promise.resolve();
 let mediaQueue=Promise.resolve();
 async function media(m,s){
  const u=new URL(s.url);

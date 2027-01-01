@@ -1,8 +1,8 @@
 (async()=>{
  const prefs=await globalThis.qlSettings;if(!prefs)return;
  const style=document.createElement('style');
- style.textContent=(prefs.cinema?'ytd-watch-flexy #secondary,ytd-watch-flexy #comments,.ytp-ce-element,.ytp-endscreen-content{display:none!important}ytd-watch-flexy #primary{max-width:100%!important}':'')+(prefs.blur?'ytd-thumbnail:not(:hover) img,yt-thumbnail-view-model:not(:hover) img{filter:blur(14px)!important}':'');
- document.documentElement.append(style);
+ function paint(){style.textContent=prefs.disabled?'':(prefs.cinema?'ytd-watch-flexy #secondary,ytd-watch-flexy #comments,.ytp-ce-element,.ytp-endscreen-content{display:none!important}ytd-watch-flexy #primary{max-width:100%!important}':'')+(prefs.blur?'ytd-thumbnail:not(:hover) img,yt-thumbnail-view-model:not(:hover) img{filter:blur(14px)!important}':'');
+ }paint();document.documentElement.append(style);
  if(prefs.spam){
   const filter=new IntersectionObserver(rows=>{for(const row of rows)if(row.isIntersecting){
    const el=row.target;filter.unobserve(el);
@@ -16,13 +16,18 @@
   function connect(){const next=document.querySelector('ytd-comments');if(next===root)return;obs.disconnect();filter.disconnect();root=next;if(root){obs.observe(root,{subtree:true,childList:true});root.querySelectorAll('#content-text').forEach(x=>filter.observe(x))}}
   document.addEventListener('yt-navigate-finish',connect);document.addEventListener('yt-rendererstamper-finished',()=>{if(!root?.isConnected)connect()});document.addEventListener('yt-page-data-updated',connect);document.addEventListener('DOMContentLoaded',connect);connect()
  }
- if(prefs.passive||(!prefs.resume&&!prefs.volume&&!prefs.speed))return;
+ globalThis.qlCinema=old=>{
+  paint();
+  if(['passive','resume','speed','volume'].some(k=>old[k]!==prefs[k])){
+   serial++;id='';button?.remove();clearTimeout(timer);listen()
+  }
+ };
  document.addEventListener('ql-safe',()=>{serial++;clearTimeout(timer);button?.remove()},true);
  let id='',source='',last=0,timer,button,serial=0;
  const send=m=>chrome.runtime.sendMessage(m).catch(()=>null);
  function valid(v){
  const p=v.closest('#movie_player');
- return document.documentElement.dataset.qlPlayback!=='compatibility'&&p&&!p.matches('.ad-showing,.ad-interrupting,.ytp-live,.ytp-remote')&&v.matches('video.html5-main-video')&&Number.isFinite(v.duration)&&v.duration>0&&location.pathname==='/watch'
+ return !prefs.passive&&document.documentElement.dataset.qlPlayback!=='compatibility'&&p&&!p.matches('.ad-showing,.ad-interrupting,.ytp-live,.ytp-remote')&&v.matches('video.html5-main-video')&&Number.isFinite(v.duration)&&v.duration>0&&location.pathname==='/watch'
  }
  async function event(e){
  const v=e.target;if(!v.matches?.('video')||!valid(v))return;
@@ -50,5 +55,9 @@
  }
  }
  document.addEventListener('yt-navigate-start',()=>{serial++;button?.remove();id='';clearTimeout(timer)});
+ function listen(){
+ for(const type of ['playing','loadedmetadata','pause','ended','volumechange','ratechange','timeupdate'])document.removeEventListener(type,event,true);
+ if(prefs.passive||(!prefs.resume&&!prefs.volume&&!prefs.speed))return;
  for(const type of ['playing','loadedmetadata','pause','ended','volumechange','ratechange',...(prefs.resume?['timeupdate']:[])])document.addEventListener(type,event,true)
+ }listen()
 })().catch(()=>{});

@@ -1,12 +1,12 @@
 const $=s=>document.querySelector(s),store=chrome.storage.local;
 const groups=[
  ['Streaming websites','On supported streaming domains, look for visible Skip Ad buttons in video players. Never skips intros or moves the video timeline. Turn off if a player behaves unexpectedly.',{stream:'Use available Skip Ad controls'}],
- ['YouTube studio','Refresh existing tabs after changing these options. Resume stores up to 50 video IDs and positions locally for 30 days. Explicit time links and playlists take priority.',{cinema:'Cinema • hide sidebar, comments and end cards',blur:'Blur thumbnails until hover',spam:'Hide suspected scam comments',volume:'Remember volume',speed:'Remember playback speed',resume:'Resume videos on this device'}],
+ ['YouTube studio','Player settings apply without restarting playback. Resume stores up to 50 video IDs and positions locally for 30 days. Explicit time links and playlists take priority.',{cinema:'Cinema • hide sidebar, comments and end cards',blur:'Blur thumbnails until hover',spam:'Hide suspected scam comments',volume:'Remember volume',speed:'Remember playback speed',resume:'Resume videos on this device'}],
  ['Performance and playback','Compatibility leaves video timelines alone during ads. Turn off SponsorBlock too if you want no sponsor skips. Low power checks page changes less frequently.',{eco:'Low power for older PCs',gentle:'YouTube compatibility • avoid ad seeking (recommended)',senior:'Larger warnings and settings for seniors',student:'Student Mode • hide Shorts, feeds, recommendations and Up Next'}],
  ['Quiet Mode','Choose what to hide when Quiet Mode is on. QuietLeaf cancels supported Up Next countdowns without changing your YouTube account settings.',{quiet:'Enable Quiet Mode',shorts:'Hide Shorts shelves and links',comments:'Hide YouTube comments',related:'Hide recommendations and end screens',extras:'Hide shopping panels and end cards',autoplay:'Cancel YouTube Up Next countdowns',notifications:'Dismiss new notification requests'}],
- ['Sponsored placements','Uses local placement and label checks on supported search, social and shopping sites. Refresh open tabs after changing this option.',{placements:'Filter sponsored cards'}],
+ ['Sponsored placements','Uses local placement and label checks on supported search, social and shopping sites. Updates open pages automatically.',{placements:'Filter sponsored cards'}],
  ['Everyday protection','These controls work independently of Quiet Mode. Pause a site in the popup if sign-in or payments break.',{cookies:'Reject optional cookies on supported banners',popups:'Block scripted popups without a recent click',redirects:'Guard against cross-site meta refresh redirects'}],
- ['Site controls','Reload open pages after changing protection. Scam warnings use local clues and can be wrong. Family Mode overrides weaker popup and scam settings.',{scam:'Scam Shield',news:'Hide known newsletter overlays',social:'Hide social widgets',clean:'Remove common tracking tags from links',india:'Indian Sites Pack'}],
+ ['Site controls','Live changes stay on. Disable automatic refresh to apply remaining changes on your next visit. Scam warnings use local clues and can be wrong. Family Mode overrides weaker popup and scam settings.',{autoRefresh:'Smart Auto-Apply · refresh safe pages when needed',scam:'Scam Shield',news:'Hide known newsletter overlays',social:'Hide social widgets',clean:'Remove common tracking tags from links',india:'Indian Sites Pack'}],
  ['SponsorBlock','Optional. Sends the first four hex characters of a hashed YouTube video ID to sponsor.ajay.app. The provider sees your IP and may infer the video. Uses community timestamps to skip sponsor segments once per visit.',{sponsor:'Skip creator sponsorships on YouTube'}]];
 let timeout;
 function note(s){$('output').textContent=s;clearTimeout(timeout);timeout=setTimeout(()=>$('output').textContent='',3500)}
@@ -28,7 +28,7 @@ for(const [title,desc,items] of groups){
  input.onchange=async()=>{
  const val=input.checked;
  if(!await unlocked()){await refresh();return note('Unlock Family Mode first.')}
- const {prefs={}}=await store.get('prefs');await store.set({prefs:{...prefs,[id]:val}});note('Saved. Reload open pages for all changes.')
+ note(await chrome.runtime.sendMessage({type:'setOption',key:id,value:val})?'Settings applied ✓':'Could not save settings')
  }}
  $('#controls').append(section)
 }

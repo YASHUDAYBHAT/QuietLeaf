@@ -1,9 +1,9 @@
 (async()=>{
  const cfg=await globalThis.qlSettings;
- if(!cfg||cfg.passive||cfg.stream===false)return;
+ if(!cfg)return;
  let last=-Infinity,stopped=false,stall;
  function halt(v){
-  if(stopped||!v.isConnected||v.clientWidth<200||v.clientHeight<100)return;
+  if(cfg.passive||cfg.stream===false||stopped||!v.isConnected||v.clientWidth<200||v.clientHeight<100)return;
   stopped=true;document.documentElement.dataset.qlPlayback='compatibility';
   v.dispatchEvent(new Event('ql-safe'))
  }
@@ -14,7 +14,7 @@
  document.addEventListener('playing',()=>clearTimeout(stall),true);
  document.addEventListener('error',e=>{if(e.target.matches?.('video'))halt(e.target)},true);
  window.addEventListener('pagehide',()=>clearTimeout(stall));
- function check(e){
+ function check(e){if(cfg.passive||cfg.stream===false)return;
  const v=e.target;
  if(stopped||!v.matches?.('video')||document.hidden||v.paused||v.seeking||performance.now()-last<(cfg.eco?1400:650))return;
  last=performance.now();

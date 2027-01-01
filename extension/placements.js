@@ -1,7 +1,7 @@
 // Dedicated placement markers and narrow sponsored labels only. Never classify post body text.
 (async()=>{
  const cfg=await globalThis.qlSettings;
- if(!cfg||cfg.placements===false)return;
+ if(!cfg)return;
  const host=location.hostname;
  const specs=[
  [/^(?:.+\.)?facebook\.com$/,'[role=article]','a[href*="/ads/"],[aria-label="Sponsored" i],header span'],
@@ -29,7 +29,8 @@
   else delete node.dataset.qlPlacement
  }
  function flush(){
-  timer=null;if(document.hidden||paused)return;
+  timer=null;style.disabled=paused||cfg.placements===false;
+  if(document.hidden||style.disabled)return;
   const stop=performance.now()+(cfg.eco?2:4);
   for(const node of todo){todo.delete(node);check(node);if(performance.now()>stop)break}
   if(todo.size)schedule()
@@ -51,11 +52,12 @@
  });
  function connect(){
   observer.disconnect();clearTimeout(timer);timer=null;todo.clear();
-  if(document.hidden||paused)return;
+  style.disabled=paused||cfg.placements===false;
+  if(document.hidden||style.disabled)return;
   document.querySelectorAll(card).forEach(add);schedule();
   observer.observe(document.body||document.documentElement,{subtree:true,childList:true,attributes:true,attributeFilter:['aria-label','data-testid','data-asin','data-id']})
  }
- document.addEventListener('visibilitychange',connect);
+ globalThis.qlPlacements=connect;document.addEventListener('visibilitychange',connect);
  document.addEventListener('ql-safe',()=>{paused=true;style.disabled=true;connect()},true);
  window.addEventListener('pagehide',()=>{observer.disconnect();clearTimeout(timer);todo.clear()});
  window.addEventListener('pageshow',connect);connect()

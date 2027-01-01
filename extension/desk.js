@@ -57,7 +57,7 @@ el('simple').onclick=()=>store.set({expert:false});el('expert').onclick=()=>stor
 el('theme').onclick=()=>store.set({skin:document.documentElement.dataset.skin==='forest'?'midnight':'forest'});
 chrome.storage.onChanged.addListener((c,a)=>{if(a==='local'&&(c.skin||c.accent||c.prefs||c.expert))refreshUI()});refreshUI();
 const applyProfile=async k=>{
- try{await QL.profile(k);if(k==='Family')location.hash='family';note(k+' profile applied. Refresh open sites.');return true}catch(e){note(e.message);return false}
+ try{await QL.profile(k);if(k==='Family')location.hash='family';note(k+' profile applied ✓');return true}catch(e){note(e.message);return false}
 };
 for(const k of Object.keys(QL.profiles))el('choices').append(button(k,()=>applyProfile(k)));
 const palette=el('palette'),search=el('search');
