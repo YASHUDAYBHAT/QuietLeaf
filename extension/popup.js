@@ -97,21 +97,11 @@ for(const id of ['pick','undoPick'])$(id).onclick=async()=>{
  if(await chrome.tabs.sendMessage(tab.id,id).catch(()=>false))window.close();
  else fail(Error('Enable page filtering and refresh this tab first.'))
 };
-function paintActivity(log){
- const items=log?.items||[],n=log?.count||0;
- let ads=0,privacy=0,tracked=0;
- for(const x of items){
-  tracked+=x.n;
-  if(['ads','easylist'].includes(x.list)||x.list==='extra'&&[5,6,7].includes(x.id))ads+=x.n;
-  if(['easyprivacy','finger','mail','ghost','strict'].includes(x.list)||x.list==='extra'&&[4,8].includes(x.id))privacy+=x.n
- }
- for(const [id,v] of [['adN',ads],['trN',privacy],['totalN',n]])$(id).textContent=v.toLocaleString();
- const ratio=n?Math.round(100*privacy/n):0;
- const signal=tracked<n?'Partial data':privacy>=10?'High':privacy>=3?'Moderate':'Low';
- $('rating').textContent=n?'Tracking signal • '+signal+'. Low 0–2, moderate 3–9, high 10+ privacy rule hits. This measures blocked activity only. '+ratio+'% of blocked requests. '+(tracked<n?'Partial breakdown. ':'')+'Mixed lists are included in total only.':'No blocked requests recorded in this tab.';
- $('events').replaceChildren();
- for(const x of items.slice(-8).reverse()){const row=document.createElement('div');row.textContent=x.host+' · '+x.n+' × '+x.list;$('events').append(row)}
+function paintActivity(){
+ $('counts').style.display='none';
+ $('rating').textContent='Detailed network counts are available only in the unpacked diagnostic build.';
 }
+
 for(const key of Object.keys(QL.levels))$('level').add(new Option(key[0].toUpperCase()+key.slice(1),key));
 $('level').onchange=async()=>{try{await QL.setMode($('level').value);await render();$('error').textContent='Saved for all sites. Refresh to apply page settings.'}catch(e){fail(e);syncQuick()}};
 $('settings').onclick=()=>chrome.tabs.create({url:chrome.runtime.getURL('dashboard.html#settings')});

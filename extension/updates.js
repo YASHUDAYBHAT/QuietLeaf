@@ -25,7 +25,7 @@ async function update(mode){
  for(const name of ['easylist','easyprivacy']){
  const r=await fetch('https://easylist.to/easylist/'+name+'.txt',{credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(12000)});
  if(!r.ok)throw Error('Source unavailable');
- const text=await r.text(),version=Number(text.match(/^! Version: (\d{12})/m)?.[1]);
+ const text=await limitedText(r,15000000),version=Number(text.match(/^! Version: (\d{12})/m)?.[1]);
  if(!text.startsWith('[Adblock Plus')||text.length>15000000||text.length<300000||!version||version<(updateVersions[name]||0)||!text.slice(0,250).toLowerCase().includes('! title: '+name))throw Error('Invalid list or older version');
  versions[name]=version;
  for(const line of text.split(/\r?\n/)){
@@ -48,6 +48,7 @@ async function update(mode){
  if(parts.some((x,i)=>{const s=parts.slice(i).join('.');return known.has(s)||skip.has(s)||['googlevideo.com','youtube.com','google.com','primevideo.com','netflix.com','amazon.com','hotstar.com'].includes(s)}))continue;
  fresh.push(h)
  }
+ if(!fresh.length)throw Error('No usable additions');
  if(fresh.length>2500)throw Error('Unusually large update');
  const addRules=[];
  for(let i=0;i<fresh.length;i+=350)addRules.push({id:1+addRules.length,priority:1,action:{type:'block'},condition:{domainType:'thirdParty',requestDomains:fresh.slice(i,i+350),resourceTypes:['image','script','ping','xmlhttprequest']}});

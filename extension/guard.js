@@ -15,7 +15,7 @@
    last=performance.now();return Reflect.apply(nativeOpen,this,args);
  };
  if(ask)Notification.requestPermission=function(callback){
-   if((config?.quiet||config?.family)&&config.notifications&&Notification.permission==='default'){
+   if(config?.quiet&&config.notifications&&Notification.permission==='default'){
      count('notice');if(typeof callback==='function')queueMicrotask(()=>callback('default'));
      return Promise.resolve('default');
    }

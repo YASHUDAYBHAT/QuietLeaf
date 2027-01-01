@@ -1,11 +1,29 @@
 const defaults={gentle:true,quiet:false,shorts:true,comments:true,related:true,autoplay:true,notifications:true,popups:true,redirects:true,cookies:true,sponsor:false,extras:true};
 let queue=Promise.resolve();
+async function limitedText(response,limit){
+ const reader=response.body.getReader();
+ const decoder=new TextDecoder('utf-8',{fatal:true});
+ let size=0,text='';
+ try{
+   if(Number(response.headers.get('content-length'))>limit)throw Error('Download too large');
+   while(true){
+     const {value,done}=await reader.read();
+     if(done)return text+decoder.decode();
+     size+=value.byteLength;
+     if(size>limit)throw Error('Download too large');
+     text+=decoder.decode(value,{stream:true});
+   }
+ }catch(e){await reader.cancel().catch(()=>{});throw e}
+ finally{reader.releaseLock()}
+}
 async function handle(msg,sender){
-  if(msg.type==='updateLists'&&sender.url===chrome.runtime.getURL('dashboard.html'))return syncRules(msg.action);
+  if(sender.id!==chrome.runtime.id||!msg||!sender.url)return null;
+  if(sender.tab?.incognito&&['record','pick','undoPick','sponsor','readMedia','writeMedia'].includes(msg.type))return null;
+  if(msg.type==='updateLists'&&['now','off','on','rollback'].includes(msg.action)&&sender.url===chrome.runtime.getURL('dashboard.html'))return syncRules(msg.action);
   if(msg.type==='pick'||msg.type==='undoPick')return pickRule(msg,sender);
   const url=new URL(sender.url);if(msg.type==='readMedia'||msg.type==='writeMedia'){mediaQueue=mediaQueue.catch(()=>{}).then(()=>media(msg,sender));return mediaQueue}
   if(msg==='resetCounters'&&sender.url===chrome.runtime.getURL('dashboard.html')){
-    pendingCount=0;pendingAds=0;pendingPrivacy=0;pendingCompanies={};
+    clearTimeout(countTimer);countTimer=null;pendingCount=0;pendingAds=0;pendingPrivacy=0;pendingCompanies={};
     queue=queue.catch(()=>{}).then(()=>chrome.storage.local.remove('stats'));
     return queue;
   }
@@ -18,12 +36,15 @@ async function handle(msg,sender){
     if(!family&&(prefs.level==='basic'||networkSites.includes(url.hostname)))return null;
     
     
-    return {...defaults,...prefs,passive:playbackSites.includes(url.hostname),picked:picked[url.hostname]||[],siteCSS:prefs.level==='fortress'?await siteRules(url.hostname):[],...(['fortress','strict','ghost'].includes(prefs.level)?{clean:true,redirects:true,popups:true}:{}),...(prefs?.student?{quiet:true,shorts:true,related:true,autoplay:true}:{}),...(prefs?.senior?{scam:true}:{}),...(family?{family:true,popups:true,redirects:true,notifications:true,scam:true}:{}),selectors:hidden[url.hostname]||[]};
+    return {...defaults,...prefs,...(sender.tab?.incognito?{sponsor:false,resume:false,speed:false,volume:false}:{}),passive:playbackSites.includes(url.hostname),picked:picked[url.hostname]||[],siteCSS:prefs.level==='fortress'?await siteRules(url.hostname):[],...(['fortress','strict','ghost'].includes(prefs.level)?{clean:true,redirects:true,popups:true}:{}),...(prefs?.student?{quiet:true,shorts:true,related:true,autoplay:true}:{}),...(prefs?.senior?{scam:true}:{}),...(family?{family:true,popups:true,redirects:true,notifications:true,scam:true}:{}),selectors:hidden[url.hostname]||[]};
   }
   if(msg.type==='record'&&['cookies','popup','redirect','skip','sponsor','notice','warnings'].includes(msg.key)){
     queue=queue.catch(()=>{}).then(async()=>{
       const {stats={}}=await chrome.storage.local.get('stats');
-      bucket(stats)[msg.key]=(bucket(stats)[msg.key]||0)+1;
+      const day=bucket(stats);
+      day[msg.key]=(day[msg.key]||0)+1;
+      day.actions=(day.actions||0)+1;
+      day.actionHours??=Array(24).fill(0);day.actionHours[new Date().getUTCHours()]++;
       stats[msg.key]=(stats[msg.key]||0)+1;
       stats.seconds=(stats.seconds||0)+Math.max(0,Math.min(1800,Number(msg.seconds)||0));
       await chrome.storage.local.set({stats});
@@ -39,11 +60,11 @@ async function handle(msg,sender){
     const prefix=Array.from(hash.slice(0,2),v=>v.toString(16).padStart(2,'0')).join('');
     const r=await fetch('https://sponsor.ajay.app/api/skipSegments/'+prefix+'?category=sponsor',{credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(6000)});
     if(r.status===404)return [];if(!r.ok)return null;
-    return (await r.json()).find(v=>v.videoID===msg.id)?.segments?.filter(s=>s.category==='sponsor'&&s.actionType==='skip').map(s=>s.segment)||[];
+    return JSON.parse(await limitedText(r,1048576)).find(v=>v.videoID===msg.id)?.segments?.filter(s=>s.category==='sponsor'&&s.actionType==='skip').map(s=>s.segment).filter(a=>Array.isArray(a)&&a.length===2&&a.every(Number.isFinite)&&a[0]>=0&&a[1]>a[0]&&a[1]-a[0]<900).slice(0,100)||[];
   }
 }
 chrome.runtime.onMessage.addListener((m,s,r)=>{handle(m,s).catch(()=>null).then(result=>{
- if(m?.type==='sponsor'&&s.url?.startsWith('https://www.youtube.com/')){
+ if(!s.tab?.incognito&&m?.type==='sponsor'&&s.url?.startsWith('https://www.youtube.com/')){
   session.set({sponsorStatus:!Array.isArray(result)?'Lookup failed':result.length?result.length+(result.length===1?' sponsor segment':' sponsor segments')+' found on last lookup':'No sponsor segments on last lookup'});
  }
  r(result)
@@ -97,34 +118,6 @@ chrome.tabs.onRemoved.addListener(async tab=>{
 });
 chrome.tabs.onUpdated.addListener((tab,info)=>{
  if(info.status==='loading')forget(tab);
-});
-dnr.onRuleMatchedDebug?.addListener(({rule,request:r})=>{
- if(rule.rulesetId==='_dynamic'&&rule.ruleId>=1&&rule.ruleId<=90)rule={...rule,rulesetId:'fresh'};
- if(!staticIds.has(rule.rulesetId)||r.tabId<0)return;
- counted(rule,r);const tab=r.tabId;
- let origin,host;
- try{host=new URL(r.url).hostname;origin=r.type==='main_frame'?host:new URL(r.initiator).hostname}catch{return}
- if(!host||!origin)return;
- let log=logs.get(tab);
- if(!log){
-  const first={count:0,items:[]};log=first;logs.set(tab,first);
-  session.get('log'+tab).then(data=>{
-    const prev=data['log'+tab];
-    if(!prev||logs.get(tab)!==first)return;
-    first.count+=prev.count;
-    for(const item of prev.items){
-      const hit=first.items.find(x=>x.host===item.host&&x.type===item.type&&x.origin===item.origin&&x.list===item.list&&x.id===item.id);
-      if(hit)hit.n+=item.n;else if(first.items.length<120)first.items.push(item);
-    }
-  });
- }
- log.count++;
- const found=log.items.find(x=>x.host===host&&x.type===r.type&&x.origin===origin&&x.list===rule.rulesetId&&x.id===rule.ruleId);
- if(found)found.n++;
- else if(log.items.length<120)log.items.push({host,origin,type:r.type,list:rule.rulesetId,id:rule.ruleId,n:1});
- if(!flushTimers.has(tab))flushTimers.set(tab,setTimeout(()=>{
-  flushTimers.delete(tab);session.set({['log'+tab]:log});
- },200));
 });
 chrome.alarms.onAlarm.addListener(async a=>{
  if(!a.name.startsWith('trial-'))return;
