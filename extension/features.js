@@ -122,11 +122,11 @@ function updateVideo(){
  }
  if(c.quiet&&c.autoplay&&!new URL(location.href).searchParams.has('list')){
    const cancel=player.querySelector('.ytp-autonav-endscreen-upnext-cancel-button');
-   if(cancel && (v.ended||cancel.getClientRects().length) && !player.classList.contains('ad-showing') && !clicked.has(cancel)){
+   if(cancel && (v.ended||cancel.getClientRects().length) && !player.matches('.ad-showing,.ad-interrupting') && !clicked.has(cancel)){
      clicked.add(cancel);cancel.click()
    }
  }
- if(player.classList.contains('ad-showing'))return;
+ if(player.matches('.ad-showing,.ad-interrupting'))return;
  if(document.documentElement.dataset.qlPlayback==='compatibility'||player.classList.contains('ad-interrupting')||v.readyState<2||!c.sponsor||v.paused||v.seeking||!Number.isFinite(v.duration)||!current)return;
  for(const part of segments){
    if(!Array.isArray(part))continue;
@@ -136,7 +136,7 @@ function updateVideo(){
      try{v.currentTime=b}catch{break}
      seen.add(a);
      const token=generation;
-     const done=()=>{if(token===generation&&!player.classList.contains('ad-showing')&&Math.abs(v.currentTime-b)<1)record('sponsor',diff)};
+     const done=()=>{if(token===generation&&!player.matches('.ad-showing,.ad-interrupting')&&Math.abs(v.currentTime-b)<1)record('sponsor',diff)};
      v.addEventListener('seeked',done,{once:true});
      setTimeout(()=>v.removeEventListener('seeked',done),10000);break;
    }

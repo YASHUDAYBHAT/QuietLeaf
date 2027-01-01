@@ -18,7 +18,8 @@
     const player=document.querySelector('#movie_player:is(.ad-showing,.ad-interrupting)');
     const video=player?.querySelector('video.html5-main-video');
     if(saved && (video!==saved.video || video.currentSrc!==saved.src)) restore();
-    if(!player)return;
+    if(!player||player.matches('.ytp-remote,.ytp-player-minimized')||video?.error||video?.seeking||
+       player.querySelector('.ytp-error')?.getClientRects().length){restore();return}
     if(trySkip(player,true)){restore();return}
     const indicator=player.querySelector('.ytp-ad-duration-remaining,.ytp-ad-text.ytp-ad-preview-text,.ytp-ad-player-overlay-layout');
     const visible=indicator?.getClientRects().length&&indicator.checkVisibility({checkOpacity:true,checkVisibilityCSS:true});
@@ -42,7 +43,8 @@
   const ads=new MutationObserver(schedule);
   function stop(){active=false;ads.disconnect();clearTimeout(timer);timer=null;restore()}
   function state(){
-    if(document.hidden||!observed)return stop();
+    if(document.hidden||!observed||prefs.disabled||prefs.passive||
+       document.documentElement.dataset.qlPlayback==='compatibility')return stop();
     if(!observed.matches('.ad-showing,.ad-interrupting')){
       stop();if(!prefs.disabled&&!prefs.passive)trySkip(observed,true);return
     }
@@ -61,7 +63,7 @@
     state()
   }
   for(const type of ['yt-navigate-finish','DOMContentLoaded','visibilitychange'])document.addEventListener(type,attach);
-  for(const type of ['playing','loadedmetadata'])document.addEventListener(type,e=>{
+  for(const type of ['playing','loadedmetadata','seeked'])document.addEventListener(type,e=>{
     if(e.target.matches?.('#movie_player video.html5-main-video'))attach()
   },true);
   let lastProbe=0;
@@ -73,7 +75,8 @@
   },true);
   document.addEventListener('yt-navigate-start',stop);
   document.addEventListener('ql-safe',stop,true);
-  document.addEventListener('loadstart',e=>{if(e.target===saved?.video)restore()},true);
+  for(const type of ['loadstart','emptied','waiting','seeking','error','ended'])
+    document.addEventListener(type,e=>{if(e.target===saved?.video)restore()},true);
   window.addEventListener('pagehide',()=>{stop();observer.disconnect();observed=null});
   window.addEventListener('pageshow',attach);attach()
 }).catch(()=>{});

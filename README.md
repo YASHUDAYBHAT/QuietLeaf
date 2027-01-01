@@ -1,3 +1,3 @@
-# Withdrawn build 9.2.5
+# QuietLeaf
 
-Historical record only. Do not install. This experiment was discontinued.
+Historical source snapshot. Check extension/manifest.json for the version. Use the main branch for current documentation.

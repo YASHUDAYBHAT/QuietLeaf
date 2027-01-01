@@ -63,7 +63,7 @@
  try{
  if(level){await QL.setMode(level)
  }else{const on=(await net.getEnabledRulesets()).includes(list);await net.updateEnabledRulesets({[on?'disableRulesetIds':'enableRulesetIds']:[list]})}
- await store.set({optionalLists:(await net.getEnabledRulesets()).filter(id=>['finger','mail','videoStrict'].includes(id))});await mode()
+ await store.set({optionalLists:(await net.getEnabledRulesets()).filter(id=>['finger','mail'].includes(id))});await mode()
  }catch(e){note(e.message)}
  };
  async function origins(){

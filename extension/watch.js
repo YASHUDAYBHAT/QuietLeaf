@@ -1,6 +1,21 @@
 // Isolated world. No player API calls, play/pause commands or page reloads.
 function playbackGuard(prefs){
- let progress,tracked;
+ let progress,tracked,recovered=false,stable;
+ function clearStable(){stable=null}
+ document.addEventListener('timeupdate',e=>{
+   const v=e.target;
+   if(!safe||prefs.disabled||prefs.passive||!v.matches?.('#movie_player video.html5-main-video'))return;
+   const p=player();
+   if(!p||document.hidden||v.error||v.paused||v.seeking||v.readyState<3||p.matches('.ad-interrupting,.ad-showing,.ytp-remote')||p.querySelector('.ytp-error')?.getClientRects().length)return clearStable();
+   if(!stable||performance.now()-stable.tick>1800||stable.video!==v||stable.src!==v.currentSrc||v.currentTime<stable.at){
+    stable={tick:performance.now(),video:v,src:v.currentSrc,at:v.currentTime,wall:performance.now()};return
+   }
+   stable.tick=performance.now();
+   if(v.currentTime-stable.at<8||performance.now()-stable.wall<8000)return;
+   safe=false;recovered=true;content=null;clearStable();
+   delete document.documentElement.dataset.qlPlayback;
+   delete document.documentElement.dataset.qlReason;
+ },true);
  let route,content,timer,safe=false;
  const player=()=>document.getElementById('movie_player');
  let previous,key,playlist;
@@ -10,12 +25,12 @@ function playbackGuard(prefs){
  }
  function reset(){
    clearInterval(progress);tracked=null;delete document.documentElement?.dataset.qlReason;
-   delete document.documentElement?.dataset.qlPlayback;clearTimeout(timer);route=videoKey();content=null;safe=false;
+   delete document.documentElement?.dataset.qlPlayback;clearTimeout(timer);route=videoKey();content=null;safe=false;recovered=false;clearStable();
  }
  function recover(reason="player error"){
    clearTimeout(timer);
    if(safe)return;
-   safe=true;clearTimeout(timer);clearInterval(progress);
+   safe=true;clearStable();clearTimeout(timer);clearInterval(progress);
    document.documentElement.dataset.qlReason=reason;
    document.documentElement.dataset.qlPlayback='compatibility';
    player()?.dispatchEvent(new Event('ql-safe'));
@@ -29,18 +44,18 @@ function playbackGuard(prefs){
  for(const name of ['playing','waiting','error','seeking',...(prefs.gentle?[]:['loadeddata','timeupdate'])]){
    document.addEventListener(name,event=>{
      const v=event.target;
-     if(!v.matches?.('#movie_player video.html5-main-video'))return;
+     if(prefs.disabled||prefs.passive||!v.matches?.('#movie_player video.html5-main-video'))return;
      if(route!==videoKey())reset();
      if(safe)return;
      if(name==='error')return recover();
      if(name==='waiting'||name==='seeking'){
-       clearTimeout(timer);timer=setTimeout(()=>{if(v.isConnected&&!v.paused&&!document.hidden&&(v.seeking||v.readyState<3))recover('media wait')},4500);return
+       clearTimeout(timer);timer=setTimeout(()=>{if(route===videoKey()&&v.isConnected&&!v.paused&&!document.hidden&&(v.seeking||v.readyState<3))recover('media wait')},4500);return
      }
      if(name==='playing'){
        clearTimeout(timer);clearInterval(progress);tracked=v;
        let last=v.currentTime,frames=v.getVideoPlaybackQuality?.().totalVideoFrames,flat=0;
        progress=setInterval(()=>{
-        if(!v.isConnected||tracked!==v||safe){clearInterval(progress);return}
+        if(route!==videoKey()||prefs.disabled||prefs.passive||!v.isConnected||tracked!==v||safe){clearInterval(progress);return}
         if(document.hidden||v.paused||v.ended||v.seeking||v.playbackRate<=0||v.closest('.ytp-remote')){flat=0;last=v.currentTime;return}
         const next=v.getVideoPlaybackQuality?.().totalVideoFrames;
         const stuck=v.currentTime===last||(v.videoWidth>0&&next>0&&frames===next);
@@ -50,7 +65,7 @@ function playbackGuard(prefs){
      }
      if(playlist)return;
      if(!prefs.gentle&&!player()?.matches('.ad-showing,.ad-interrupting')&&v.readyState>=2&&!v.seeking&&v.duration>180&&Number.isFinite(v.duration)&&v.currentTime>2&&v.currentSrc&&!v.srcObject){
-       content={len:v.duration,src:v.currentSrc}
+       if(content?.src!==v.currentSrc)content={len:v.duration,src:v.currentSrc}
      }
    },true)
  }
@@ -58,7 +73,7 @@ function playbackGuard(prefs){
  return (p,v)=>{
    if(route!==videoKey())reset();
    if(safe)return false;
-   if(!playlist&&!prefs.gentle&&p&&v&&content)detectBreak(p,v,content,true,recover);
+   if(!recovered&&!playlist&&!prefs.gentle&&p&&v&&content)detectBreak(p,v,content,true,recover);
    return !safe;
  }
 }

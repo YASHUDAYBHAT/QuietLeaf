@@ -22,18 +22,22 @@ async function update(mode){
  }else if(!autoLists)return 'Enable weekly checks first';
  try{
  const versions={},domains=new Set(),skip=new Set();
- for(const name of ['easylist','easyprivacy']){
+ const sources=['easylist','easyprivacy'];
+ const lists=await Promise.all(sources.map(async name=>{
  const r=await fetch('https://easylist.to/easylist/'+name+'.txt',{credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(12000)});
  if(!r.ok)throw Error('Source unavailable');
  const text=await limitedText(r,15000000),version=Number(text.match(/^! Version: (\d{12})/m)?.[1]);
  if(!text.startsWith('[Adblock Plus')||text.length>15000000||text.length<300000||!version||version<(updateVersions[name]||0)||!text.slice(0,250).toLowerCase().includes('! title: '+name))throw Error('Invalid list or older version');
+ return {name,version,text}
+ }));
+ for(const {name,version,text} of lists){
  versions[name]=version;
  for(const line of text.split(/\r?\n/)){
  if(line.startsWith('@@')||line.includes('badfilter')){
  for(const h of line.match(/[a-z0-9-]+(?:\.[a-z0-9-]+)+/g)||[])skip.add(h);continue
  }
  const match=/^\|\|((?:[a-z0-9][a-z0-9-]{0,62}\.)+[a-z]{2,24})\^(?:\$third-party)?$/.exec(line);
- if(match&&match[1].length<160)domains.add(match[1]);
+ if(match&&match[1].length<160&&!match[1].includes('-.'))domains.add(match[1]);
  }
  }
  const known=new Set();
@@ -42,29 +46,40 @@ async function update(mode){
  for(const r of rs)for(const h of r.condition.requestDomains||[])known.add(h)
  }
  const fresh=[];
+ const platformHosts=new Set(['googlevideo.com','youtube.com','youtube-nocookie.com','ytimg.com','google.com','amazon.com','amazonvideo.com','cloudfront.net','akamaihd.net','akamaized.net','nflxvideo.net','nflxso.net']);
+ for(const script of chrome.runtime.getManifest().content_scripts){
+  if(script.js.includes('stream.js'))for(const pattern of script.matches)platformHosts.add(new URL(pattern.replace('*.','')).hostname)
+ }
+ const parents=new Set();
+ for(const h of skip){
+  const labels=h.split('.');
+  for(let i=1;i<labels.length-2;i++)parents.add(labels.slice(i).join('.'))
+ }
  for(const h of domains){
  const parts=h.split('.');
- if(parts.length<3||!/(adserver|adtech|ads[.-]|[.-]ads|track|analytics|pixel|telemetry|adservice|adverts)/.test(h))continue;
- if(parts.some((x,i)=>{const s=parts.slice(i).join('.');return known.has(s)||skip.has(s)||['googlevideo.com','youtube.com','google.com','primevideo.com','netflix.com','amazon.com','hotstar.com'].includes(s)}))continue;
+ if(parents.has(h)||parts.length<3||!/(adserver|adtech|ads[.-]|[.-]ads|track|analytics|pixel|telemetry|adservice|adverts)/.test(h))continue;
+ if(parts.some((x,i)=>{const s=parts.slice(i).join('.');return known.has(s)||skip.has(s)||platformHosts.has(s)}))continue;
  fresh.push(h)
  }
  if(!fresh.length)throw Error('No usable additions');
  if(fresh.length>2500)throw Error('Unusually large update');
+ fresh.sort();
  const addRules=[];
  for(let i=0;i<fresh.length;i+=350)addRules.push({id:1+addRules.length,priority:1,action:{type:'block'},condition:{domainType:'thirdParty',requestDomains:fresh.slice(i,i+350),resourceTypes:['image','script','ping','xmlhttprequest']}});
  const old=(await dnr.getDynamicRules()).filter(r=>r.id<=90);
  if(old.some(r=>r.action.type!=='block'))throw Error('Rule ID conflict');
- await dnr.updateDynamicRules({removeRuleIds:old.map(r=>r.id),addRules});
+ const key=rules=>JSON.stringify([...rules].sort((a,b)=>a.id-b.id).map(r=>[r.id,r.priority??1,r.action.type,r.condition.domainType,[...(r.condition.resourceTypes||[])].sort(),[...(r.condition.requestDomains||[])].sort(),Object.keys(r.condition).sort()]));
+ const changed=key(old)!==key(addRules);
+ if(changed)await dnr.updateDynamicRules({removeRuleIds:old.map(r=>r.id),addRules});
  try{
  const actual=(await dnr.getDynamicRules()).filter(r=>r.id<=90).sort((a,b)=>a.id-b.id);
- const key=rules=>rules.flatMap(r=>r.condition.requestDomains||[]).sort().join(' ');
+
  if(actual.length!==addRules.length||key(actual)!==key(addRules))throw Error('Verification failed');
- const changed=key(old)!==key(addRules);
  const updateText='Checked '+new Date().toLocaleDateString()+' • '+fresh.length+' additional domains';
  const {updateHistory=[]}=await storage.get('updateHistory');
  await storage.set({updateText,updateVersions:versions,updateHistory:[updateText,...updateHistory].slice(0,8),...(changed?{previousList:{rules:old,versions:updateVersions}}:{})});return updateText
  }catch(error){
- await dnr.updateDynamicRules({removeRuleIds:addRules.map(r=>r.id),addRules:old});throw error
+ if(changed)await dnr.updateDynamicRules({removeRuleIds:addRules.map(r=>r.id),addRules:old});throw error
  }
  }catch(e){const updateText='Kept previous filters • '+e.message;await storage.set({updateText});return updateText}
 }

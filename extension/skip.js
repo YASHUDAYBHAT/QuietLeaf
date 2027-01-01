@@ -1,6 +1,6 @@
 // Isolated world. Only act on explicit, visible ad controls.
 const trySkip=(()=>{
- const labels=/^(?:skip (?:this |these )?(?:ads?|advert|advertisements?|commercials?)(?: now| video)?|विज्ञापन (?:छोड़ें|स्किप करें)|saltar anuncio|omitir anuncio|ignorer l['’]annonce|werbung überspringen|pular anúncio|広告をスキップ|광고 건너뛰기|跳过广告|Lewati iklan|விளம்பரத்தைத் தவிர்|ప్రకటనను దాటవేయి)$/iu;
+ const labels=/^(?:skip (?:this |these |remaining )?(?:ads?|advert|advertisements?|commercials?)(?: now| video)?|विज्ञापन (?:छोड़ें|स्किप करें)|saltar anuncio|omitir anuncio|ignorer l['’]annonce|werbung überspringen|pular anúncio|広告をスキップ|광고 건너뛰기|跳过广告|Lewati iklan|விளம்பரத்தைத் தவிர்|ప్రకటనను దాటవేయి)$/iu;
  const specific='.ytp-skip-ad-button,.ytp-ad-skip-button,.ytp-ad-skip-button-modern,.ytp-ad-skip-button-container button,.ytp-skip-ad-button__text,[data-testid*="skip-ad" i],[aria-label^="Skip ad" i]';
  const area='.ytp-ad-module,.ytp-ad-player-overlay,.ytp-ad-player-overlay-layout,.ytp-ad-skip-button-container,[class*="ad-overlay" i],[class*="ad-skip" i],[data-testid*="ad-break" i]';
  let last=-Infinity;
@@ -13,9 +13,9 @@ const trySkip=(()=>{
   for(const el of candidates){
    const b=el.closest('button,[role=button]')||el.closest('.ytp-skip-ad-button,.ytp-ad-skip-button-modern,.ytp-ad-skip-button');
    if(!b||!root.contains(b)||b.closest('a,form,[inert],[disabled],[aria-disabled=true],[aria-hidden=true]')||now-(seen.get(b)??-Infinity)<3000)continue;
-   const text=(b.textContent||'').trim().replace(/\s+/g,' '),aria=(b.getAttribute('aria-label')||b.title||'').trim();
+   const text=(b.innerText||b.textContent||'').trim().replace(/\s+/g,' '),aria=(b.getAttribute('aria-label')||b.title||'').trim();
    if(/intro|recap|trailer|credits|next episode|\d/i.test(text+' '+aria))continue;
-   const marked=b.matches(specific)||b.closest(area);
+   const marked=b.matches(specific)||b.closest(area)||(!yt&&b.matches('[data-testid="skipAdButton"],[data-uia="skip-ad"],[data-testid="ad-skip-button"],.vjs-skip-ad-button'));
    const dedicated=b.matches('.ytp-skip-ad-button,.ytp-ad-skip-button,.ytp-ad-skip-button-modern,[data-testid="skip-ad" i]')||b.closest('.ytp-ad-skip-button-container');
    if(strict&&(!marked||(!labels.test(aria)&&!labels.test(text)&&!dedicated)))continue;
    const skipOnly=/^(skip|छोड़ें)$/i;
