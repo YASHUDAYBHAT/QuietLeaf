@@ -211,3 +211,7 @@ async function pickRule(m,s){
 }
 function CSSsafe(s){return s.split(' > ').every(t=>/^(?:#[a-zA-Z][\w-]*|[a-z][\w-]*:nth-of-type\([1-9]\d*\))$/.test(t))}
 importScripts('updates.js');
+
+chrome.runtime.onInstalled.addListener(info=>{
+ if(info.reason==='install')chrome.tabs.create({url:chrome.runtime.getURL('dashboard.html#welcome')})
+});

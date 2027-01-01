@@ -13,14 +13,26 @@
  const bars=days===1?Array.from({length:24},(_,i)=>({date:String(i).padStart(2,'0')+':00 UTC',network:stats.days?.[rows[0].date]?.hours?.[i]||0})):rows;
  const max=Math.max(1,...bars.map(x=>x.network));
  for(const d of bars){
-  const b=document.createElement('button');b.style.height=(5+95*d.network/max)+'%';b.title=d.date+' · '+d.network+' requests';b.setAttribute('aria-label',b.title);
+  const b=document.createElement('button');b.style.height=(d.network?6+94*d.network/max:3)+'%';b.classList.toggle('zero',!d.network);b.title=d.date+' · '+d.network+' requests';b.setAttribute('aria-label',b.title);
   b.onclick=b.onfocus=b.onmouseenter=()=>el('detail').textContent=days===1?b.title:b.title+' · '+d.popups+' popups · '+d.warnings+' warnings · '+d.sponsors+' sponsor skips';
   el('plot').append(b)
  }
+ el('ticks').replaceChildren();
+ for(const [i,d] of bars.entries()){
+ const tag=document.createElement('span');
+ tag.textContent=days===7?new Date(d.date+'T12:00:00Z').toLocaleDateString('en',{weekday:'short',timeZone:'UTC'}):i%5===0?d.date.slice(days===1?0:-2,days===1?2:undefined):'';
+ el('ticks').append(tag)
+ }
  el('plot').children[days===1?new Date().getUTCHours():days-1].onclick();
  el('summary').textContent=total.toLocaleString()+' blocked · '+rows[0].date+' — '+rows.at(-1).date;
- el('companies').textContent=Object.entries(companies).sort((a,b)=>b[1]-a[1]).slice(0,6).map(([k,v])=>k+' '+v).join('   •   ')||'No recognized provider matches yet';
- document.querySelectorAll('[data-days]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.days===days))
+ const ranked=Object.entries(companies).sort((a,b)=>b[1]-a[1]).slice(0,6);
+ el('companies').replaceChildren();
+ if(!ranked.length)el('companies').textContent='No recognized provider matches yet';
+ for(const [name,n] of ranked){
+ const line=document.createElement('div'),bar=document.createElement('progress');
+ line.textContent=name+' · '+n.toLocaleString();bar.max=ranked[0][1];bar.value=n;line.append(bar);el('companies').append(line)
+ }
+  document.querySelectorAll('[data-days]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.days===days))
  }
  document.querySelectorAll('[data-days]').forEach(b=>b.onclick=()=>{days=+b.dataset.days;chart()});
  function save(blob,name){const a=document.createElement('a');a.download=name;a.href=URL.createObjectURL(blob);a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
@@ -38,7 +50,7 @@
  const b=document.createElement('button');b.textContent=new URL(t.url).hostname+' · '+(logs['log'+t.id]?.count||0);
  b.onclick=()=>chrome.tabs.create({url:chrome.runtime.getURL('tools.html#'+t.id)});el('sites').append(b)
  }}
- const levels={basic:[],balanced:[],strict:['strict'],ghost:['strict','ghost'],fortress:['strict','ghost','fortress']};
+ 
  async function mode(){
  const {prefs={}}=await store.get('prefs');const ids=await net.getEnabledRulesets(),active=prefs.level==='basic'?'basic':ids.includes('fortress')?'fortress':ids.includes('ghost')?'ghost':ids.includes('strict')?'strict':'balanced';
  el('level').textContent='Active • '+active.toUpperCase();
@@ -49,10 +61,7 @@
  if(!await unlocked())return;
  const {mode:level,list}=b.dataset;
  try{
- if(level){
- if(level==='basic'&&(await store.get('family')).family)return note('Disable Family Mode first.');
- await net.updateEnabledRulesets({enableRulesetIds:levels[level],disableRulesetIds:levels.fortress.filter(x=>!levels[level].includes(x))});
- const {prefs={},family}=await store.get(['prefs','family']);if(family&&level==='basic'){note('Family Mode keeps page protections active.');await mode();return}await store.set({prefs:{...prefs,level}})
+ if(level){await QL.setMode(level)
  }else{const on=(await net.getEnabledRulesets()).includes(list);await net.updateEnabledRulesets({[on?'disableRulesetIds':'enableRulesetIds']:[list]})}
  await store.set({optionalLists:(await net.getEnabledRulesets()).filter(id=>['finger','mail'].includes(id))});await mode()
  }catch(e){note(e.message)}
@@ -69,12 +78,10 @@
  const {cleanup=[]}=await store.get('cleanup');await store.set({cleanup:[...new Set([...cleanup,site])]});origins()
  };
  el('erase').onclick=async()=>{if(await unlocked()){await store.remove(['positions','audio']);note('Playback data cleared')}};
- el('theme').onclick=()=>store.set({dark:document.body.classList.toggle('dark')});
- store.get('dark').then(x=>document.body.classList.toggle('dark',!!x.dark));
  let timer;
  chrome.storage.onChanged.addListener((changes,area)=>{
- if(changes.stats)chart();
- if(area==='session'&&!timer)timer=setTimeout(()=>{timer=null;sites()},650)
+ if(changes.stats)chart();if(changes.prefs)mode();
+ if(area==='session'&&!el('websites').hidden&&!timer)timer=setTimeout(()=>{timer=null;sites()},650)
  });
- window.addEventListener('focus',sites);chart();sites();mode();origins()
+ window.addEventListener('focus',()=>{if(!el('websites').hidden)sites()});window.addEventListener('hashchange',()=>{if(location.hash==='#websites')sites()});chart();if(location.hash==='#websites')sites();mode();origins()
 })();

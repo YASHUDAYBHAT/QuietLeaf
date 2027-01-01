@@ -15,7 +15,7 @@ async function refresh(){
  document.body.classList.toggle('large',!!prefs.senior);
  $('#numbers').replaceChildren();
  for(const [label,value] of [['Requests blocked',stats.network],['Skip clicks',stats.skip],['Sponsor skips',stats.sponsor],['Cookie rejects',stats.cookies],['Popup blocks',stats.popup],['Prompt dismissals',stats.notice],['Scam warnings',stats.warnings],['Ad rule hits',stats.ads],['Privacy rule hits',stats.privacy]]){
- const div=document.createElement('div'),b=document.createElement('strong');b.textContent=value||0;div.append(b,label);$('#numbers').append(div)}
+ const div=document.createElement('div'),b=document.createElement('strong');b.textContent=(value||0).toLocaleString();div.append(b,label);$('#numbers').append(div)}
  $('#saved').replaceChildren();
  for(const [host,list] of Object.entries(hidden)){const b=document.createElement('button');b.textContent=host;b.onclick=()=>{$('#host').value=host;$('#css').value=list.join('\n')};$('#saved').append(b)}
 }
@@ -23,7 +23,7 @@ for(const [title,desc,items] of groups){
  const section=document.createElement('section');
  section.dataset.group=title;section.innerHTML='<h2>'+title+'</h2><p>'+desc+'</p>';
  for(const [id,text] of Object.entries(items)){
- const label=document.createElement('label'),input=document.createElement('input');input.id=id;input.type='checkbox';label.append(text,input);section.append(label);
+ const label=document.createElement('label'),input=document.createElement('input');input.id=id;input.type='checkbox';label.title=desc;label.append(text,input);section.append(label);
  input.onchange=async()=>{
  const val=input.checked;
  if(!await unlocked()){await refresh();return note('Unlock Family Mode first.')}

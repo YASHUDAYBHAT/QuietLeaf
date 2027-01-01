@@ -1,16 +1,11 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><title>QuietLeaf</title>
-<style>
-*{box-sizing:border-box}body{width:346px;margin:0;background:#f6f8ef;color:#123f36;font:14px/1.5 "Segoe UI",sans-serif;padding:20px}
-header,summary,button,a{font-weight:600}header{display:flex;align-items:center;gap:9px;font-size:19px}header small{margin-left:auto;font-size:11px;letter-spacing:1px}
-section{background:#123f36;color:white;padding:18px;border-radius:18px;margin:18px 0}
-h1{font-size:23px;margin:0;color:#aff397}p{overflow-wrap:anywhere;margin:3px 0 16px}
-button,a{display:block;width:100%;cursor:pointer;text-align:center;border:0;padding:11px;border-radius:10px;background:#aff397;color:#123f36;font-size:14px;text-decoration:none}
-[hidden]{display:none}button:disabled{opacity:.65;cursor:default}summary{cursor:pointer}details button{background:white;margin-top:7px;overflow-wrap:anywhere}footer{font-size:12px;color:#48635c;margin-top:15px}a{background:#ffda76;margin-top:16px}#error{color:#952400;margin:0}
-</style>
-<header><img src="leaf32.png" alt="">QuietLeaf <small>7.1 beta</small></header>
-<section><h1 id="state">Checking…</h1><p id="host"></p><div id="matches" style="margin-bottom:10px;color:#aff397"></div><button id="toggle" disabled>Checking site…</button></section>
-<button id="networkOnly" style="margin-bottom:8px" disabled>Checking filters…</button><button id="passive" style="margin-bottom:8px" disabled>Player settings</button><button id="pick" style="margin-bottom:8px">Hide an element</button><button id="undoPick" style="margin-bottom:8px">Undo last hide</button><button id="focus" style="margin-bottom:8px">Quiet Mode</button><button id="tools" style="margin-bottom:8px">Fix My Page · Site tools</button><button id="dash" style="background:#e0ebdc;margin-bottom:14px">Dashboard &amp; settings ↗</button><p role="alert" id="error"></p><details><summary id="count">Paused sites</summary><div id="list"></div></details>
-<footer>Known threat domains stay blocked. Pausing a domain also pauses its subdomains. The active tab reloads when you pause or resume. Reload other tabs manually.</footer>
-<a hidden id="tip" target="_blank" rel="noopener noreferrer">Buy me a coffee ↗</a>
-<script src="lock.js"></script><script src="support.js"></script><script src="popup.js"></script></html>
-
+<!doctype html><html lang="en"><meta charset="utf-8"><title>QuietLeaf</title><link rel="stylesheet" href="base.css"><link rel="stylesheet" href="popup.css"><script src="ui.js"></script>
+<body><header class="row"><div class="brand"><img src="leaf32.png" alt="">QuietLeaf</div><small>8.0 beta</small><button id="settings" data-icon="sliders" title="Settings" aria-label="Settings"></button></header>
+<section id="hero"><div id="host">Checking site…</div><button id="toggle" disabled><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 3 42 10v12Q42 36 24 45 6 36 6 22V10Z"/><path d="M17 30Q12 17 33 14Q35 34 18 31M14 35l14-15"/></svg></button><h1 id="state">Checking…</h1><div id="matches"></div><div id="counts"><div><b id="adN">0</b>Ad hits</div><div><b id="trN">0</b>Privacy hits</div><div><b id="totalN">0</b>Total blocked</div></div></section>
+<p id="error" role="status"></p>
+<div class="row level"><span>Protection <small>Global</small></span><select id="level" aria-label="Global protection level"></select></div>
+<details id="yt" hidden><summary data-icon="play">YouTube controls</summary><p id="playStatus"></p><div id="videoOptions"></div></details>
+<div class="row pair"><button id="pick" data-icon="pick">Hide element</button><button id="tools" data-icon="tool">Fix my page</button></div>
+<details><summary>Quick settings</summary><div id="quick"></div><button id="focus"></button><button id="undoPick">Undo last hide</button><button id="passive" disabled></button><button id="networkOnly" disabled></button><details><summary id="count">Paused sites</summary><div id="list"></div></details><p>Pausing also covers subdomains and reloads the active tab. Threat filters remain active. Reload other tabs manually.</p></details>
+<details><summary>Site activity</summary><p id="rating"></p><div id="events"></div></details>
+<footer class="row"><button id="dash" data-icon="grid">Dashboard</button><a id="tip" data-icon="coffee" hidden target="_blank" rel="noopener noreferrer">Support</a></footer>
+<script src="lock.js"></script><script src="support.js"></script><script src="popup.js"></script></body></html>

@@ -13,7 +13,8 @@ async function render(){
   $('host').textContent = host || 'Open a website to change its settings.';
   const key='log'+tab.id;
   const data=(await chrome.storage.session.get(key))[key];
-  $('matches').textContent=host&&data?data.count+' blocked request events':'';
+  paintActivity(data);
+  $('yt').hidden=host!=='www.youtube.com';
   $('tools').disabled=!host;
   const {playbackSites=[]}=await chrome.storage.local.get('playbackSites');
   const passive=playbackSites.includes(host),videoControl=$('passive');
@@ -34,7 +35,7 @@ async function render(){
     await chrome.storage.local.set({networkSites:basic?networkSites.filter(h=>h!==host):[...networkSites,host]});
     await render();$('error').textContent='Saved. Applies on the next page load.';
   };
-  $('state').textContent = !host?'Site unavailable':paused?'Blocking paused':basic&&!family?'Network only':'Ad blocking on';
+  $('state').textContent = !host?'Site unavailable':paused?'Blocking paused':basic&&!family?'Network only':'Protected';
   $('count').textContent = 'Paused sites ('+rules.length+')';
   $('list').replaceChildren();
   for(const rule of rules){
@@ -45,7 +46,11 @@ async function render(){
   }
   const b=$('toggle');
   b.disabled=!host;
-  b.textContent=!host?'No website selected':paused?'Resume on '+domain(paused):'Pause on this site';
+  b.title=!host?'No website selected':paused?'Resume on '+domain(paused):'Pause on this site and its subdomains � reloads this tab';
+  b.setAttribute('aria-label',b.title);b.setAttribute('aria-pressed',String(!!host&&!paused));
+  $('hero').classList.toggle('off',!!paused||!host);
+  $('playStatus').textContent=paused?'Site paused':basic&&!family?'Network filtering only':passive?'Player controls suspended':'Player controls available';
+  $('matches').textContent=paused?'Threat filters stay on':'';
   b.onclick=async()=>{
     if(paused) return change({removeRuleIds:[paused.id]});
     const id=Math.max(100,...(await net.getDynamicRules()).map(r=>r.id))+1;
@@ -60,19 +65,15 @@ async function change(update){
   try{await net.updateDynamicRules(update);const [tab]=await chrome.tabs.query({active:true,currentWindow:true});if(tab?.id&&/^https?:/.test(tab.url))await chrome.tabs.reload(tab.id)}catch(e){fail(e)}
   await render().catch(fail);
 }
-render().catch(fail);
-
 
 
 async function mode(){
  const {prefs={}}=await chrome.storage.local.get('prefs');
  $('focus').textContent='Quiet Mode · '+(prefs.quiet?'On':'Off');
  $('focus').setAttribute('aria-pressed',String(!!prefs.quiet));
- $('focus').onclick=async()=>{if(!await unlocked())return fail(Error('Unlock Family Mode in Settings.'));await chrome.storage.local.set({prefs:{...prefs,quiet:!prefs.quiet}});await mode()};
+ $('focus').onclick=async()=>{if(!await unlocked())return fail(Error('Unlock Family Mode in Settings.'));await chrome.storage.local.set({prefs:{...prefs,quiet:!prefs.quiet}})};
 }
 $('dash').onclick=()=>chrome.runtime.openOptionsPage();
-mode();
-
 $('tools').onclick=async()=>{
  const [tab]=await chrome.tabs.query({active:true,currentWindow:true});
  if(!/^https?:/.test(tab.url))return fail(Error('Open a website first.'));
@@ -96,3 +97,50 @@ for(const id of ['pick','undoPick'])$(id).onclick=async()=>{
  if(await chrome.tabs.sendMessage(tab.id,id).catch(()=>false))window.close();
  else fail(Error('Enable page filtering and refresh this tab first.'))
 };
+function paintActivity(log){
+ const items=log?.items||[],n=log?.count||0;
+ let ads=0,privacy=0,tracked=0;
+ for(const x of items){
+  tracked+=x.n;
+  if(['ads','easylist'].includes(x.list)||x.list==='extra'&&[5,6,7].includes(x.id))ads+=x.n;
+  if(['easyprivacy','finger','mail','ghost','strict'].includes(x.list)||x.list==='extra'&&[4,8].includes(x.id))privacy+=x.n
+ }
+ for(const [id,v] of [['adN',ads],['trN',privacy],['totalN',n]])$(id).textContent=v.toLocaleString();
+ const ratio=n?Math.round(100*privacy/n):0;
+ const signal=tracked<n?'Partial data':privacy>=10?'High':privacy>=3?'Moderate':'Low';
+ $('rating').textContent=n?'Tracking signal • '+signal+'. Low 0–2, moderate 3–9, high 10+ privacy rule hits. This measures blocked activity only. '+ratio+'% of blocked requests. '+(tracked<n?'Partial breakdown. ':'')+'Mixed lists are included in total only.':'No blocked requests recorded in this tab.';
+ $('events').replaceChildren();
+ for(const x of items.slice(-8).reverse()){const row=document.createElement('div');row.textContent=x.host+' · '+x.n+' × '+x.list;$('events').append(row)}
+}
+for(const key of Object.keys(QL.levels))$('level').add(new Option(key[0].toUpperCase()+key.slice(1),key));
+$('level').onchange=async()=>{try{await QL.setMode($('level').value);await render();$('error').textContent='Saved for all sites. Refresh to apply page settings.'}catch(e){fail(e);syncQuick()}};
+$('settings').onclick=()=>chrome.tabs.create({url:chrome.runtime.getURL('dashboard.html#settings')});
+const opts={quick:{cookies:'Reject optional cookies',scam:'Scam Shield',eco:'Low power'},videoOptions:{cinema:'Cinema Mode',shorts:'Hide Shorts',related:'Hide recommendations',comments:'Hide comments',volume:'Remember volume',speed:'Remember speed',gentle:'Playback compatibility',sponsor:'Skip creator sponsorships'}};
+for(const [group,items] of Object.entries(opts))for(const [key,name] of Object.entries(items)){
+ const label=document.createElement('label'),b=document.createElement('input');b.type='checkbox';b.dataset.pref=key;
+ label.append(name,b);$(group).append(label);
+ b.onchange=async()=>{
+ const {prefs={}}=await chrome.storage.local.get('prefs');
+ if(!await unlocked()){fail(Error('Unlock Family Mode first.'));return syncQuick()}
+ if(key==='sponsor'&&b.checked&&!confirm('SponsorBlock sends a short video hash prefix to sponsor.ajay.app, which sees your IP. Enable?'))return syncQuick();
+ const extra=b.checked&&['shorts','related','comments'].includes(key)?{quiet:true}:{};
+ await chrome.storage.local.set({prefs:{...prefs,...extra,[key]:b.checked}});
+ $('error').textContent='Saved globally. Refresh open tabs to apply.'
+ }
+}
+async function syncQuick(){
+ const {prefs={},family}=await chrome.storage.local.get(['prefs','family']);$('level').value=prefs.level||'balanced';
+ for(const b of document.querySelectorAll('[data-pref]')){
+ const k=b.dataset.pref;b.disabled=false;
+ b.checked=prefs[k]??['cookies','scam','gentle','shorts','related','comments'].includes(k);
+ if(['shorts','related','comments'].includes(k))b.checked&&=!!(prefs.quiet||prefs.student);
+ if((k==='scam'&&(family||prefs.senior))||(prefs.student&&['shorts','related'].includes(k))){b.checked=true;b.disabled=true}
+ }
+ await mode()
+}
+syncQuick();render().catch(fail);
+chrome.storage.onChanged.addListener(async(changes,area)=>{
+ if(area==='local'&&changes.prefs)syncQuick();
+ if(area==='session'){const [t]=await chrome.tabs.query({active:true,currentWindow:true}),change=changes['log'+t?.id];if(change)paintActivity(change.newValue)}
+});
+
