@@ -197,7 +197,7 @@ async function media(m,s){
 chrome.alarms.get('maintenance').then(a=>{if(!a)chrome.alarms.create('maintenance',{periodInMinutes:1440})});
 chrome.runtime.onInstalled.addListener(async()=>{
  const {prefs={},optionalLists=[]}=await chrome.storage.local.get(['prefs','optionalLists']);
- const ids=optionalLists.filter(k=>['mail','finger'].includes(k));
+ const ids=optionalLists.filter(k=>['mail','finger','videoStrict'].includes(k));
  if(['strict','ghost','fortress'].includes(prefs.level))ids.push('strict');
  if(['ghost','fortress'].includes(prefs.level))ids.push('ghost');if(prefs.level==='fortress')ids.push('fortress');
  if(ids.length)await chrome.declarativeNetRequest.updateEnabledRulesets({enableRulesetIds:ids});

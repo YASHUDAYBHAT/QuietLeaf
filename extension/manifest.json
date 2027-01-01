@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "QuietLeaf Ad Blocker",
-  "version": "9.2.4",
+  "version": "9.2.5",
   "description": "Local request filtering, scam warnings, YouTube controls and site-specific troubleshooting.",
   "icons": {
     "16": "leaf16.png",
@@ -79,6 +79,11 @@
         "id": "fortress",
         "enabled": false,
         "path": "fortress.json"
+      },
+      {
+        "id": "videoStrict",
+        "enabled": false,
+        "path": "videoStrict.json"
       }
     ]
   },
@@ -241,7 +246,7 @@
   "content_security_policy": {
     "extension_pages": "script-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'; connect-src 'self' https://sponsor.ajay.app https://easylist.to"
   },
-  "version_name": "9.2.4",
+  "version_name": "9.2.5",
   "optional_permissions": [
     "browsingData"
   ]
