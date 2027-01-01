@@ -16,12 +16,13 @@
   function connect(){const next=document.querySelector('ytd-comments');if(next===root)return;obs.disconnect();filter.disconnect();root=next;if(root){obs.observe(root,{subtree:true,childList:true});root.querySelectorAll('#content-text').forEach(x=>filter.observe(x))}}
   document.addEventListener('yt-navigate-finish',connect);document.addEventListener('yt-rendererstamper-finished',()=>{if(!root?.isConnected)connect()});document.addEventListener('yt-page-data-updated',connect);document.addEventListener('DOMContentLoaded',connect);connect()
  }
- if(!prefs.resume&&!prefs.volume&&!prefs.speed)return;
+ if(prefs.passive||(!prefs.resume&&!prefs.volume&&!prefs.speed))return;
+ document.addEventListener('ql-safe',()=>{serial++;clearTimeout(timer);button?.remove()},true);
  let id='',source='',last=0,timer,button,serial=0;
  const send=m=>chrome.runtime.sendMessage(m).catch(()=>null);
  function valid(v){
  const p=v.closest('#movie_player');
- return p&&!p.matches('.ad-showing,.ad-interrupting,.ytp-live,.ytp-remote')&&v.matches('video.html5-main-video')&&Number.isFinite(v.duration)&&v.duration>0&&location.pathname==='/watch'
+ return document.documentElement.dataset.qlPlayback!=='compatibility'&&p&&!p.matches('.ad-showing,.ad-interrupting,.ytp-live,.ytp-remote')&&v.matches('video.html5-main-video')&&Number.isFinite(v.duration)&&v.duration>0&&location.pathname==='/watch'
  }
  async function event(e){
  const v=e.target;if(!v.matches?.('video')||!valid(v))return;

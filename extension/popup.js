@@ -15,6 +15,15 @@ async function render(){
   const data=(await chrome.storage.session.get(key))[key];
   $('matches').textContent=host&&data?data.count+' blocked request events':'';
   $('tools').disabled=!host;
+  const {playbackSites=[]}=await chrome.storage.local.get('playbackSites');
+  const passive=playbackSites.includes(host),videoControl=$('passive');
+  videoControl.disabled=!host||!!paused;
+  videoControl.textContent=passive?'Restore automatic player controls':'Leave this site’s player untouched';
+  videoControl.onclick=async()=>{
+   if(!host||!await unlocked())return fail(Error('Unlock Family Mode first.'));
+   await chrome.storage.local.set({playbackSites:passive?playbackSites.filter(h=>h!==host):[...playbackSites,host]});
+   await render();$('error').textContent='Saved for this host. Applies on next page load.'
+  };
   const {networkSites=[],family,prefs:sitePrefs={}}=await chrome.storage.local.get(['networkSites','family','prefs']);
   const globalBasic=sitePrefs.level==='basic',basic=globalBasic||networkSites.includes(host),control=$('networkOnly');
   control.disabled=!host||!!paused||!!family||globalBasic;

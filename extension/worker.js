@@ -14,11 +14,11 @@ async function handle(msg,sender){
     const paused=rules.some(r=>r.action.type==="allowAllRequests"&&r.condition.requestDomains?.some(d=>url.hostname===d||url.hostname.endsWith('.'+d)));
     if(msg==='enabled')return !paused;
     if(paused)return null;
-    const {prefs={},hidden={},family,picked={},networkSites=[]}=await chrome.storage.local.get(['prefs','hidden','family','picked','networkSites']);
+    const {prefs={},hidden={},family,playbackSites=[],picked={},networkSites=[]}=await chrome.storage.local.get(['prefs','hidden','family','picked','networkSites','playbackSites']);
     if(!family&&(prefs.level==='basic'||networkSites.includes(url.hostname)))return null;
     
     
-    return {...defaults,...prefs,picked:picked[url.hostname]||[],siteCSS:prefs.level==='fortress'?await siteRules(url.hostname):[],...(['fortress','strict','ghost'].includes(prefs.level)?{clean:true,redirects:true,popups:true}:{}),...(prefs?.student?{quiet:true,shorts:true,related:true,autoplay:true}:{}),...(prefs?.senior?{scam:true}:{}),...(family?{family:true,popups:true,redirects:true,notifications:true,scam:true}:{}),selectors:hidden[url.hostname]||[]};
+    return {...defaults,...prefs,passive:playbackSites.includes(url.hostname),picked:picked[url.hostname]||[],siteCSS:prefs.level==='fortress'?await siteRules(url.hostname):[],...(['fortress','strict','ghost'].includes(prefs.level)?{clean:true,redirects:true,popups:true}:{}),...(prefs?.student?{quiet:true,shorts:true,related:true,autoplay:true}:{}),...(prefs?.senior?{scam:true}:{}),...(family?{family:true,popups:true,redirects:true,notifications:true,scam:true}:{}),selectors:hidden[url.hostname]||[]};
   }
   if(msg.type==='record'&&['cookies','popup','redirect','skip','sponsor','notice','warnings'].includes(msg.key)){
     queue=queue.catch(()=>{}).then(async()=>{
