@@ -49,7 +49,7 @@ function playbackGuard(prefs){
        },prefs.eco?5000:3000)
      }
      if(playlist)return;
-     if(!prefs.gentle&&!player()?.classList.contains('ad-showing')&&v.readyState>=2&&!v.seeking&&v.duration>180&&Number.isFinite(v.duration)&&v.currentTime>0){
+     if(!prefs.gentle&&!player()?.matches('.ad-showing,.ad-interrupting')&&v.readyState>=2&&!v.seeking&&v.duration>180&&Number.isFinite(v.duration)&&v.currentTime>0){
        content={len:v.duration,src:v.currentSrc};clip=null
      }
    },true)

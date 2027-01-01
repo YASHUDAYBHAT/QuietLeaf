@@ -3,7 +3,7 @@
  if(!cfg)return;
  let last=-Infinity,stopped=false,stall;
  function halt(v){
-  if(cfg.passive||cfg.stream===false||stopped||!v.isConnected||v.clientWidth<200||v.clientHeight<100)return;
+  if(cfg.disabled||cfg.passive||cfg.stream===false||stopped||!v.isConnected||v.clientWidth<200||v.clientHeight<100)return;
   stopped=true;document.documentElement.dataset.qlPlayback='compatibility';
   v.dispatchEvent(new Event('ql-safe'))
  }
@@ -14,13 +14,21 @@
  document.addEventListener('playing',()=>clearTimeout(stall),true);
  document.addEventListener('error',e=>{if(e.target.matches?.('video'))halt(e.target)},true);
  window.addEventListener('pagehide',()=>clearTimeout(stall));
- function check(e){if(cfg.passive||cfg.stream===false)return;
+ function check(e){if(cfg.disabled||cfg.passive||cfg.stream===false)return;
  const v=e.target;
  if(stopped||!v.matches?.('video')||document.hidden||v.paused||v.seeking||performance.now()-last<(cfg.eco?1400:650))return;
- last=performance.now();
  if(v.clientWidth<200||v.clientHeight<100)return;
+ last=performance.now();
  const root=v.closest('[data-testid*="player" i],[class*="player" i],[id*="player" i],video-js')||v.parentElement;
- if(root)trySkip(root,false,v)
+ if(!root||trySkip(root,false,v))return;
+ // Sibling control layers are common. Stay within one bounded player.
+ let parent=root.parentElement;
+ for(let i=0;i<3&&parent&&parent!==document.body;i++,parent=parent.parentElement){
+  if(parent.querySelectorAll('video').length!==1)break;
+  if(parent.matches('[data-testid*="player" i],[class*="player" i],[id*="player" i],video-js')){
+   trySkip(parent,false,v);break
+  }
+ }
  }
  document.addEventListener('timeupdate',check,true)
 })().catch(()=>{});

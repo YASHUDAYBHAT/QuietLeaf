@@ -1,1 +1,799 @@
-[{"id":1,"priority":1,"action":{"type":"block"},"condition":{"requestDomains":["3lift.com","adblade.com","adcash.com","adcolony.com","adform.net","adingo.jp","adition.com","adlightning.com","admanmedia.com","adnxs.com","adpushup.com","adroll.com","ads.linkedin.com","ads.pinterest.com","ads.reddit.com","ads.tiktok.com","ads.twitter.com","ads.yahoo.com","ads.youtube.com","adsafeprotected.com","adservice.google.com","adskeeper.com","adsrvr.org","adsterra.com","adsystem.amazon.com","adtarget.me","adtech.de","adthrive.com","advertising.com","adyoulike.com","adzerk.net","amazon-adsystem.com","aniview.com","applovin.com","bidswitch.net","bidvertiser.com","bluekai.com","buysellads.com","carbonads.net","casalemedia.com","clickadu.com","contextweb.com","criteo.com","criteo.net","demdex.net","doubleclick.net","doubleverify.com","everesttech.net","exoclick.com","ezoic.net","googleadservices.com","googlesyndication.com","gumgum.com","hilltopads.net","indexww.com","innovid.com","lijit.com","mathtag.com","media.net","mgid.com","microad.jp","moatads.com","monetizemore.com","openx.com","openx.net","outbrain.com","popads.net","popcash.net","primis.tech","propellerads.com","pubmatic.com","quantserve.com","revcontent.com","richads.com","rlcdn.com","rubiconproject.com","seedtag.com","serving-sys.com","sharethrough.com","simpli.fi","smartadserver.com","sovrn.com","spotxchange.com","taboola.com","teads.tv","trafficjunky.net","tremorhub.com","undertone.com","unityads.unity3d.com","videoamp.com","yieldlab.net","yieldmo.com"],"excludedResourceTypes":["main_frame"]}},{"id":2,"priority":2,"action":{"type":"block"},"condition":{"domainType":"thirdParty","requestDomains":["ads.stickyadstv.com","adserver.adtech.de","adserver.video.yahoo.com","pubads.g.doubleclick.net","ads.pubmatic.com","ads.spotxchange.com","search.spotxchange.com","ad.doubleclick.net","adserving.airtory.com","ads.playwire.com","ads.tremorhub.com","ads.adaptv.advertising.com","adserver.unrulymedia.com","ads.smartclip.net"],"resourceTypes":["script","xmlhttprequest","sub_frame","ping","image"]}},{"id":3,"priority":2,"action":{"type":"block"},"condition":{"initiatorDomains":["zee5.com"],"requestDomains":["zee5.com"],"urlFilter":"/displayads^","resourceTypes":["image","script","xmlhttprequest"]}},{"id":4,"priority":2,"action":{"type":"block"},"condition":{"initiatorDomains":["hotstar.com"],"requestDomains":["hotstar.com"],"urlFilter":"/preroll?","resourceTypes":["image","script","xmlhttprequest"]}},{"id":5,"priority":2,"action":{"type":"block"},"condition":{"initiatorDomains":["hotstar.com"],"requestDomains":["hotstar.com"],"urlFilter":"/midroll?","resourceTypes":["image","script","xmlhttprequest"]}},{"id":6,"priority":2,"action":{"type":"block"},"condition":{"initiatorDomains":["sonyliv.com"],"requestDomains":["sonyliv.com"],"urlFilter":"/displayads^","resourceTypes":["image","script","xmlhttprequest"]}},{"id":7,"priority":2,"action":{"type":"block"},"condition":{"initiatorDomains":["mxplayer.in"],"requestDomains":["mxplayer.in"],"urlFilter":"/displayads^","resourceTypes":["image","script","xmlhttprequest"]}},{"id":8,"priority":2,"action":{"type":"block"},"condition":{"initiatorDomains":["primevideo.com"],"requestDomains":["primevideo.com"],"urlFilter":"/displayads^","resourceTypes":["image","script","xmlhttprequest"]}},{"id":9,"priority":2,"action":{"type":"block"},"condition":{"initiatorDomains":["spotify.com"],"resourceTypes":["script","xmlhttprequest","ping","image"],"requestDomains":["spotify.com"],"urlFilter":"/ad-logic/v1/"}},{"id":10,"priority":2,"action":{"type":"block"},"condition":{"initiatorDomains":["spotify.com"],"resourceTypes":["script","xmlhttprequest","ping","image"],"requestDomains":["spotify.com"],"urlFilter":"/ads/v1/serve^"}},{"id":11,"priority":2,"action":{"type":"block"},"condition":{"initiatorDomains":["hotstar.com","sonyliv.com","zee5.com","mxplayer.in","primevideo.com","jiocinema.com"],"resourceTypes":["script","xmlhttprequest","ping","image"],"requestDomains":["hotstar.com","sonyliv.com","zee5.com","mxplayer.in","primevideo.com","jiocinema.com"],"urlFilter":"/adserver/vast^"}},{"id":12,"priority":2,"action":{"type":"block"},"condition":{"initiatorDomains":["hotstar.com","sonyliv.com","zee5.com","mxplayer.in","primevideo.com","jiocinema.com"],"resourceTypes":["script","xmlhttprequest","ping","image"],"requestDomains":["hotstar.com","sonyliv.com","zee5.com","mxplayer.in","primevideo.com","jiocinema.com"],"urlFilter":"/ads/display/"}},{"id":13,"priority":2,"action":{"type":"block"},"condition":{"initiatorDomains":["hotstar.com","sonyliv.com","zee5.com","mxplayer.in","primevideo.com","jiocinema.com"],"resourceTypes":["script","xmlhttprequest","ping","image"],"requestDomains":["hotstar.com","sonyliv.com","zee5.com","mxplayer.in","primevideo.com","jiocinema.com"],"urlFilter":"/ads/companion/"}},{"id":14,"priority":2,"action":{"type":"block"},"condition":{"initiatorDomains":["netflix.com","disneyplus.com","hulu.com","tubitv.com","peacocktv.com","paramountplus.com"],"resourceTypes":["script","xmlhttprequest","ping","image"],"requestDomains":["netflix.com","disneyplus.com","hulu.com","tubitv.com","peacocktv.com","paramountplus.com"],"urlFilter":"/ads/pause/"}},{"id":15,"priority":2,"action":{"type":"block"},"condition":{"initiatorDomains":["netflix.com","disneyplus.com","hulu.com","tubitv.com","peacocktv.com","paramountplus.com"],"resourceTypes":["script","xmlhttprequest","ping","image"],"requestDomains":["netflix.com","disneyplus.com","hulu.com","tubitv.com","peacocktv.com","paramountplus.com"],"urlFilter":"/pause-ads/"}},{"id":16,"priority":2,"action":{"type":"block"},"condition":{"initiatorDomains":["netflix.com","disneyplus.com","hulu.com","tubitv.com","peacocktv.com","paramountplus.com"],"resourceTypes":["script","xmlhttprequest","ping","image"],"requestDomains":["netflix.com","disneyplus.com","hulu.com","tubitv.com","peacocktv.com","paramountplus.com"],"urlFilter":"/adserver/display/"}},{"id":17,"priority":2,"action":{"type":"block"},"condition":{"initiatorDomains":["amazon.in","amazon.com","flipkart.com"],"resourceTypes":["script","xmlhttprequest","ping","image"],"requestDomains":["amazon.in","amazon.com","flipkart.com"],"urlFilter":"/sponsored-products/ads^"}},{"id":18,"priority":2,"action":{"type":"block"},"condition":{"initiatorDomains":["amazon.in","amazon.com","flipkart.com"],"resourceTypes":["script","xmlhttprequest","ping","image"],"requestDomains":["amazon.in","amazon.com","flipkart.com"],"urlFilter":"/ads/impression^"}},{"id":19,"priority":2,"action":{"type":"block"},"condition":{"initiatorDomains":["reddit.com","linkedin.com","x.com","instagram.com","facebook.com"],"resourceTypes":["script","xmlhttprequest","ping","image"],"requestDomains":["reddit.com","linkedin.com","x.com","instagram.com","facebook.com"],"urlFilter":"/ads/track^"}},{"id":20,"priority":2,"action":{"type":"block"},"condition":{"initiatorDomains":["reddit.com","linkedin.com","x.com","instagram.com","facebook.com"],"resourceTypes":["script","xmlhttprequest","ping","image"],"requestDomains":["reddit.com","linkedin.com","x.com","instagram.com","facebook.com"],"urlFilter":"/ads/impression^"}},{"id":21,"priority":2,"action":{"type":"block"},"condition":{"initiatorDomains":["reddit.com","linkedin.com","x.com","instagram.com","facebook.com"],"resourceTypes":["script","xmlhttprequest","ping","image"],"requestDomains":["reddit.com","linkedin.com","x.com","instagram.com","facebook.com"],"urlFilter":"/adclick/track^"}},{"id":22,"priority":2,"action":{"type":"block"},"condition":{"initiatorDomains":["spotify.com"],"resourceTypes":["script","xmlhttprequest","ping","image"],"requestDomains":["adstudio-assets.scdn.co","ads-fa.spotify.com","adeventtracker.spotify.com"]}},{"id":23,"priority":2,"action":{"type":"block"},"condition":{"initiatorDomains":["youtube.com"],"resourceTypes":["ping","image","xmlhttprequest"],"requestDomains":["googleads.g.doubleclick.net","pubads.g.doubleclick.net","ad.doubleclick.net"]}},{"id":24,"priority":3,"action":{"type":"block"},"condition":{"initiatorDomains":["hotstar.com"],"requestDomains":["hesads.akamaized.net","hesads-qa-pp.akamaized.net"],"urlFilter":"/ns/","resourceTypes":["xmlhttprequest","media"]}},{"id":25,"priority":1,"action":{"type":"block"},"condition":{"regexFilter":"^https://[^/?#]+/(?:[^?#]*/)?(?:pagead/js/adsbygoogle|tag/js/gpt)\\.js(?:[?]|$)","resourceTypes":["script"]}},{"id":26,"priority":1,"action":{"type":"block"},"condition":{"regexFilter":"^https://[^/?#]+/(?:[^?#]*/)?(?:www/)?delivery/(?:ajs|afr|asyncjs|spcjs)\\.php(?:[?]|$)","resourceTypes":["script","sub_frame"]}},{"id":27,"priority":1,"action":{"type":"block"},"condition":{"regexFilter":"^https://[^/?#]+/(?:[^?#]*/)?(?:www/)?delivery/(?:lg|avw)\\.php(?:[?]|$)","resourceTypes":["image","ping"]}},{"id":28,"priority":1,"action":{"type":"block"},"condition":{"regexFilter":"^https://[^/?#]+/(?:[^?#]*/)?ads/(?:adserver|adloader|banner-ads|display-ads)\\.js(?:[?]|$)","resourceTypes":["script"]}}]
+[
+  {
+    "id": 1,
+    "priority": 1,
+    "action": {
+      "type": "block"
+    },
+    "condition": {
+      "requestDomains": [
+        "3lift.com",
+        "adblade.com",
+        "adcash.com",
+        "adcolony.com",
+        "adform.net",
+        "adingo.jp",
+        "adition.com",
+        "adlightning.com",
+        "admanmedia.com",
+        "adnxs.com",
+        "adpushup.com",
+        "adroll.com",
+        "ads.linkedin.com",
+        "ads.pinterest.com",
+        "ads.reddit.com",
+        "ads.tiktok.com",
+        "ads.twitter.com",
+        "ads.yahoo.com",
+        "ads.youtube.com",
+        "adsafeprotected.com",
+        "adservice.google.com",
+        "adskeeper.com",
+        "adsrvr.org",
+        "adsterra.com",
+        "adsystem.amazon.com",
+        "adtarget.me",
+        "adtech.de",
+        "adthrive.com",
+        "advertising.com",
+        "adyoulike.com",
+        "adzerk.net",
+        "amazon-adsystem.com",
+        "aniview.com",
+        "applovin.com",
+        "bidswitch.net",
+        "bidvertiser.com",
+        "bluekai.com",
+        "buysellads.com",
+        "carbonads.net",
+        "casalemedia.com",
+        "clickadu.com",
+        "contextweb.com",
+        "criteo.com",
+        "criteo.net",
+        "demdex.net",
+        "doubleclick.net",
+        "doubleverify.com",
+        "everesttech.net",
+        "exoclick.com",
+        "ezoic.net",
+        "googleadservices.com",
+        "googlesyndication.com",
+        "gumgum.com",
+        "hilltopads.net",
+        "indexww.com",
+        "innovid.com",
+        "lijit.com",
+        "mathtag.com",
+        "media.net",
+        "mgid.com",
+        "microad.jp",
+        "moatads.com",
+        "monetizemore.com",
+        "openx.com",
+        "openx.net",
+        "outbrain.com",
+        "popads.net",
+        "popcash.net",
+        "primis.tech",
+        "propellerads.com",
+        "pubmatic.com",
+        "quantserve.com",
+        "revcontent.com",
+        "richads.com",
+        "rlcdn.com",
+        "rubiconproject.com",
+        "seedtag.com",
+        "serving-sys.com",
+        "sharethrough.com",
+        "simpli.fi",
+        "smartadserver.com",
+        "sovrn.com",
+        "spotxchange.com",
+        "taboola.com",
+        "teads.tv",
+        "trafficjunky.net",
+        "tremorhub.com",
+        "undertone.com",
+        "unityads.unity3d.com",
+        "videoamp.com",
+        "yieldlab.net",
+        "yieldmo.com"
+      ],
+      "excludedResourceTypes": [
+        "main_frame"
+      ]
+    }
+  },
+  {
+    "id": 2,
+    "priority": 2,
+    "action": {
+      "type": "block"
+    },
+    "condition": {
+      "domainType": "thirdParty",
+      "requestDomains": [
+        "ads.stickyadstv.com",
+        "adserver.adtech.de",
+        "adserver.video.yahoo.com",
+        "pubads.g.doubleclick.net",
+        "ads.pubmatic.com",
+        "ads.spotxchange.com",
+        "search.spotxchange.com",
+        "ad.doubleclick.net",
+        "adserving.airtory.com",
+        "ads.playwire.com",
+        "ads.tremorhub.com",
+        "ads.adaptv.advertising.com",
+        "adserver.unrulymedia.com",
+        "ads.smartclip.net"
+      ],
+      "resourceTypes": [
+        "script",
+        "xmlhttprequest",
+        "sub_frame",
+        "ping",
+        "image"
+      ]
+    }
+  },
+  {
+    "id": 3,
+    "priority": 2,
+    "action": {
+      "type": "block"
+    },
+    "condition": {
+      "initiatorDomains": [
+        "zee5.com"
+      ],
+      "requestDomains": [
+        "zee5.com"
+      ],
+      "urlFilter": "/displayads^",
+      "resourceTypes": [
+        "image",
+        "script",
+        "xmlhttprequest"
+      ]
+    }
+  },
+  {
+    "id": 4,
+    "priority": 2,
+    "action": {
+      "type": "block"
+    },
+    "condition": {
+      "initiatorDomains": [
+        "hotstar.com"
+      ],
+      "requestDomains": [
+        "hotstar.com"
+      ],
+      "urlFilter": "/preroll?",
+      "resourceTypes": [
+        "image",
+        "script",
+        "xmlhttprequest"
+      ]
+    }
+  },
+  {
+    "id": 5,
+    "priority": 2,
+    "action": {
+      "type": "block"
+    },
+    "condition": {
+      "initiatorDomains": [
+        "hotstar.com"
+      ],
+      "requestDomains": [
+        "hotstar.com"
+      ],
+      "urlFilter": "/midroll?",
+      "resourceTypes": [
+        "image",
+        "script",
+        "xmlhttprequest"
+      ]
+    }
+  },
+  {
+    "id": 6,
+    "priority": 2,
+    "action": {
+      "type": "block"
+    },
+    "condition": {
+      "initiatorDomains": [
+        "sonyliv.com"
+      ],
+      "requestDomains": [
+        "sonyliv.com"
+      ],
+      "urlFilter": "/displayads^",
+      "resourceTypes": [
+        "image",
+        "script",
+        "xmlhttprequest"
+      ]
+    }
+  },
+  {
+    "id": 7,
+    "priority": 2,
+    "action": {
+      "type": "block"
+    },
+    "condition": {
+      "initiatorDomains": [
+        "mxplayer.in"
+      ],
+      "requestDomains": [
+        "mxplayer.in"
+      ],
+      "urlFilter": "/displayads^",
+      "resourceTypes": [
+        "image",
+        "script",
+        "xmlhttprequest"
+      ]
+    }
+  },
+  {
+    "id": 8,
+    "priority": 2,
+    "action": {
+      "type": "block"
+    },
+    "condition": {
+      "initiatorDomains": [
+        "primevideo.com"
+      ],
+      "requestDomains": [
+        "primevideo.com"
+      ],
+      "urlFilter": "/displayads^",
+      "resourceTypes": [
+        "image",
+        "script",
+        "xmlhttprequest"
+      ]
+    }
+  },
+  {
+    "id": 9,
+    "priority": 2,
+    "action": {
+      "type": "block"
+    },
+    "condition": {
+      "initiatorDomains": [
+        "spotify.com"
+      ],
+      "resourceTypes": [
+        "script",
+        "xmlhttprequest",
+        "ping",
+        "image"
+      ],
+      "requestDomains": [
+        "spotify.com"
+      ],
+      "urlFilter": "/ad-logic/v1/"
+    }
+  },
+  {
+    "id": 10,
+    "priority": 2,
+    "action": {
+      "type": "block"
+    },
+    "condition": {
+      "initiatorDomains": [
+        "spotify.com"
+      ],
+      "resourceTypes": [
+        "script",
+        "xmlhttprequest",
+        "ping",
+        "image"
+      ],
+      "requestDomains": [
+        "spotify.com"
+      ],
+      "urlFilter": "/ads/v1/serve^"
+    }
+  },
+  {
+    "id": 11,
+    "priority": 2,
+    "action": {
+      "type": "block"
+    },
+    "condition": {
+      "initiatorDomains": [
+        "hotstar.com",
+        "sonyliv.com",
+        "zee5.com",
+        "mxplayer.in",
+        "primevideo.com",
+        "jiocinema.com"
+      ],
+      "resourceTypes": [
+        "script",
+        "xmlhttprequest",
+        "ping",
+        "image"
+      ],
+      "requestDomains": [
+        "hotstar.com",
+        "sonyliv.com",
+        "zee5.com",
+        "mxplayer.in",
+        "primevideo.com",
+        "jiocinema.com"
+      ],
+      "urlFilter": "/adserver/vast^"
+    }
+  },
+  {
+    "id": 12,
+    "priority": 2,
+    "action": {
+      "type": "block"
+    },
+    "condition": {
+      "initiatorDomains": [
+        "hotstar.com",
+        "sonyliv.com",
+        "zee5.com",
+        "mxplayer.in",
+        "primevideo.com",
+        "jiocinema.com"
+      ],
+      "resourceTypes": [
+        "script",
+        "xmlhttprequest",
+        "ping",
+        "image"
+      ],
+      "requestDomains": [
+        "hotstar.com",
+        "sonyliv.com",
+        "zee5.com",
+        "mxplayer.in",
+        "primevideo.com",
+        "jiocinema.com"
+      ],
+      "urlFilter": "/ads/display/"
+    }
+  },
+  {
+    "id": 13,
+    "priority": 2,
+    "action": {
+      "type": "block"
+    },
+    "condition": {
+      "initiatorDomains": [
+        "hotstar.com",
+        "sonyliv.com",
+        "zee5.com",
+        "mxplayer.in",
+        "primevideo.com",
+        "jiocinema.com"
+      ],
+      "resourceTypes": [
+        "script",
+        "xmlhttprequest",
+        "ping",
+        "image"
+      ],
+      "requestDomains": [
+        "hotstar.com",
+        "sonyliv.com",
+        "zee5.com",
+        "mxplayer.in",
+        "primevideo.com",
+        "jiocinema.com"
+      ],
+      "urlFilter": "/ads/companion/"
+    }
+  },
+  {
+    "id": 14,
+    "priority": 2,
+    "action": {
+      "type": "block"
+    },
+    "condition": {
+      "initiatorDomains": [
+        "netflix.com",
+        "disneyplus.com",
+        "hulu.com",
+        "tubitv.com",
+        "peacocktv.com",
+        "paramountplus.com"
+      ],
+      "resourceTypes": [
+        "script",
+        "xmlhttprequest",
+        "ping",
+        "image"
+      ],
+      "requestDomains": [
+        "netflix.com",
+        "disneyplus.com",
+        "hulu.com",
+        "tubitv.com",
+        "peacocktv.com",
+        "paramountplus.com"
+      ],
+      "urlFilter": "/ads/pause/"
+    }
+  },
+  {
+    "id": 15,
+    "priority": 2,
+    "action": {
+      "type": "block"
+    },
+    "condition": {
+      "initiatorDomains": [
+        "netflix.com",
+        "disneyplus.com",
+        "hulu.com",
+        "tubitv.com",
+        "peacocktv.com",
+        "paramountplus.com"
+      ],
+      "resourceTypes": [
+        "script",
+        "xmlhttprequest",
+        "ping",
+        "image"
+      ],
+      "requestDomains": [
+        "netflix.com",
+        "disneyplus.com",
+        "hulu.com",
+        "tubitv.com",
+        "peacocktv.com",
+        "paramountplus.com"
+      ],
+      "urlFilter": "/pause-ads/"
+    }
+  },
+  {
+    "id": 16,
+    "priority": 2,
+    "action": {
+      "type": "block"
+    },
+    "condition": {
+      "initiatorDomains": [
+        "netflix.com",
+        "disneyplus.com",
+        "hulu.com",
+        "tubitv.com",
+        "peacocktv.com",
+        "paramountplus.com"
+      ],
+      "resourceTypes": [
+        "script",
+        "xmlhttprequest",
+        "ping",
+        "image"
+      ],
+      "requestDomains": [
+        "netflix.com",
+        "disneyplus.com",
+        "hulu.com",
+        "tubitv.com",
+        "peacocktv.com",
+        "paramountplus.com"
+      ],
+      "urlFilter": "/adserver/display/"
+    }
+  },
+  {
+    "id": 17,
+    "priority": 2,
+    "action": {
+      "type": "block"
+    },
+    "condition": {
+      "initiatorDomains": [
+        "amazon.in",
+        "amazon.com",
+        "flipkart.com"
+      ],
+      "resourceTypes": [
+        "script",
+        "xmlhttprequest",
+        "ping",
+        "image"
+      ],
+      "requestDomains": [
+        "amazon.in",
+        "amazon.com",
+        "flipkart.com"
+      ],
+      "urlFilter": "/sponsored-products/ads^"
+    }
+  },
+  {
+    "id": 18,
+    "priority": 2,
+    "action": {
+      "type": "block"
+    },
+    "condition": {
+      "initiatorDomains": [
+        "amazon.in",
+        "amazon.com",
+        "flipkart.com"
+      ],
+      "resourceTypes": [
+        "script",
+        "xmlhttprequest",
+        "ping",
+        "image"
+      ],
+      "requestDomains": [
+        "amazon.in",
+        "amazon.com",
+        "flipkart.com"
+      ],
+      "urlFilter": "/ads/impression^"
+    }
+  },
+  {
+    "id": 19,
+    "priority": 2,
+    "action": {
+      "type": "block"
+    },
+    "condition": {
+      "initiatorDomains": [
+        "reddit.com",
+        "linkedin.com",
+        "x.com",
+        "instagram.com",
+        "facebook.com"
+      ],
+      "resourceTypes": [
+        "script",
+        "xmlhttprequest",
+        "ping",
+        "image"
+      ],
+      "requestDomains": [
+        "reddit.com",
+        "linkedin.com",
+        "x.com",
+        "instagram.com",
+        "facebook.com"
+      ],
+      "urlFilter": "/ads/track^"
+    }
+  },
+  {
+    "id": 20,
+    "priority": 2,
+    "action": {
+      "type": "block"
+    },
+    "condition": {
+      "initiatorDomains": [
+        "reddit.com",
+        "linkedin.com",
+        "x.com",
+        "instagram.com",
+        "facebook.com"
+      ],
+      "resourceTypes": [
+        "script",
+        "xmlhttprequest",
+        "ping",
+        "image"
+      ],
+      "requestDomains": [
+        "reddit.com",
+        "linkedin.com",
+        "x.com",
+        "instagram.com",
+        "facebook.com"
+      ],
+      "urlFilter": "/ads/impression^"
+    }
+  },
+  {
+    "id": 21,
+    "priority": 2,
+    "action": {
+      "type": "block"
+    },
+    "condition": {
+      "initiatorDomains": [
+        "reddit.com",
+        "linkedin.com",
+        "x.com",
+        "instagram.com",
+        "facebook.com"
+      ],
+      "resourceTypes": [
+        "script",
+        "xmlhttprequest",
+        "ping",
+        "image"
+      ],
+      "requestDomains": [
+        "reddit.com",
+        "linkedin.com",
+        "x.com",
+        "instagram.com",
+        "facebook.com"
+      ],
+      "urlFilter": "/adclick/track^"
+    }
+  },
+  {
+    "id": 22,
+    "priority": 2,
+    "action": {
+      "type": "block"
+    },
+    "condition": {
+      "initiatorDomains": [
+        "spotify.com"
+      ],
+      "resourceTypes": [
+        "script",
+        "xmlhttprequest",
+        "ping",
+        "image"
+      ],
+      "requestDomains": [
+        "adstudio-assets.scdn.co",
+        "ads-fa.spotify.com",
+        "adeventtracker.spotify.com"
+      ]
+    }
+  },
+  {
+    "id": 23,
+    "priority": 2,
+    "action": {
+      "type": "block"
+    },
+    "condition": {
+      "initiatorDomains": [
+        "youtube.com"
+      ],
+      "resourceTypes": [
+        "ping",
+        "image",
+        "xmlhttprequest"
+      ],
+      "requestDomains": [
+        "googleads.g.doubleclick.net",
+        "pubads.g.doubleclick.net",
+        "ad.doubleclick.net"
+      ]
+    }
+  },
+  {
+    "id": 24,
+    "priority": 3,
+    "action": {
+      "type": "block"
+    },
+    "condition": {
+      "initiatorDomains": [
+        "hotstar.com"
+      ],
+      "requestDomains": [
+        "hesads.akamaized.net",
+        "hesads-qa-pp.akamaized.net"
+      ],
+      "urlFilter": "/ns/",
+      "resourceTypes": [
+        "xmlhttprequest",
+        "media"
+      ]
+    }
+  },
+  {
+    "id": 25,
+    "priority": 1,
+    "action": {
+      "type": "block"
+    },
+    "condition": {
+      "regexFilter": "^https://[^/?#]+/(?:[^?#]*/)?(?:pagead/js/adsbygoogle|tag/js/gpt)\\.js(?:[?]|$)",
+      "resourceTypes": [
+        "script"
+      ]
+    }
+  },
+  {
+    "id": 26,
+    "priority": 1,
+    "action": {
+      "type": "block"
+    },
+    "condition": {
+      "regexFilter": "^https://[^/?#]+/(?:[^?#]*/)?(?:www/)?delivery/(?:ajs|afr|asyncjs|spcjs)\\.php(?:[?]|$)",
+      "resourceTypes": [
+        "script",
+        "sub_frame"
+      ]
+    }
+  },
+  {
+    "id": 27,
+    "priority": 1,
+    "action": {
+      "type": "block"
+    },
+    "condition": {
+      "regexFilter": "^https://[^/?#]+/(?:[^?#]*/)?(?:www/)?delivery/(?:lg|avw)\\.php(?:[?]|$)",
+      "resourceTypes": [
+        "image",
+        "ping"
+      ]
+    }
+  },
+  {
+    "id": 28,
+    "priority": 1,
+    "action": {
+      "type": "block"
+    },
+    "condition": {
+      "regexFilter": "^https://[^/?#]+/(?:[^?#]*/)?ads/(?:adserver|adloader|banner-ads|display-ads)\\.js(?:[?]|$)",
+      "resourceTypes": [
+        "script"
+      ]
+    }
+  },
+  {
+    "id": 29,
+    "priority": 1,
+    "action": {
+      "type": "block"
+    },
+    "condition": {
+      "regexFilter": "^https://[^/?#]+/(?:[^?#]*/)?(?:adserver|video-ads|ads)/(?:vast|vmap)(?:[.]xml|[.]php)?(?:[?]|$)",
+      "resourceTypes": [
+        "xmlhttprequest"
+      ],
+      "excludedInitiatorDomains": [
+        "youtube.com",
+        "youtube-nocookie.com"
+      ]
+    }
+  },
+  {
+    "id": 30,
+    "priority": 1,
+    "action": {
+      "type": "block"
+    },
+    "condition": {
+      "regexFilter": "^https://[^/?#]+/(?:[^?#]*/)?delivery/fc[.]php[?]script=(?:vast2?|vmap)(?:&|$)",
+      "resourceTypes": [
+        "xmlhttprequest"
+      ],
+      "excludedInitiatorDomains": [
+        "youtube.com",
+        "youtube-nocookie.com"
+      ]
+    }
+  }
+]
