@@ -847,12 +847,104 @@
         "youtube.com",
         "youtube-nocookie.com"
       ],
-      "regexFilter": "^https://([a-z0-9-]+[.])*youtube(-nocookie)?[.]com/(pagead/ads|pagead/adserver/ads|api/ads/preroll|adserver/preroll)([?]|$)",
+      "regexFilter": "^https://([a-z0-9-]+[.])*youtube(-nocookie)?[.]com/(pagead/ads|pagead/adserver/ads|(api/ads|adserver)/(pre|mid)roll)([?]|$)",
       "resourceTypes": [
         "xmlhttprequest",
         "script",
         "sub_frame"
       ]
+    }
+  },
+  {
+    "id": 34,
+    "priority": 1,
+    "action": {
+      "type": "block"
+    },
+    "condition": {
+      "initiatorDomains": [
+        "youtube.com",
+        "youtube-nocookie.com"
+      ],
+      "requestDomains": [
+        "youtube.com",
+        "youtube-nocookie.com"
+      ],
+      "resourceTypes": [
+        "ping",
+        "xmlhttprequest",
+        "image"
+      ],
+      "regexFilter": "^https://([a-z0-9-]+[.])*youtube(-nocookie)?[.]com/api/stats/(watchtime|playback|atr)[?]([^&#]*&)*el=adunit(&|$)"
+    }
+  },
+  {
+    "id": 35,
+    "priority": 1,
+    "action": {
+      "type": "block"
+    },
+    "condition": {
+      "initiatorDomains": [
+        "youtube.com",
+        "youtube-nocookie.com"
+      ],
+      "requestDomains": [
+        "youtube.com",
+        "youtube-nocookie.com"
+      ],
+      "resourceTypes": [
+        "ping",
+        "xmlhttprequest",
+        "image"
+      ],
+      "regexFilter": "^https://([a-z0-9-]+[.])*youtube(-nocookie)?[.]com/ptracking[?]([^&#]*&)*(ptk|pttype|pt)=adhost(&|$)"
+    }
+  },
+  {
+    "id": 36,
+    "priority": 1,
+    "action": {
+      "type": "block"
+    },
+    "condition": {
+      "initiatorDomains": [
+        "youtube.com",
+        "youtube-nocookie.com"
+      ],
+      "requestDomains": [
+        "youtube.com",
+        "youtube-nocookie.com"
+      ],
+      "resourceTypes": [
+        "ping",
+        "xmlhttprequest",
+        "image"
+      ],
+      "regexFilter": "^https://([a-z0-9-]+[.])*youtube(-nocookie)?[.]com/(pagead|api/stats)/(adinteraction|adview)([?]|$)"
+    }
+  },
+  {
+    "id": 37,
+    "priority": 1,
+    "action": {
+      "type": "block"
+    },
+    "condition": {
+      "initiatorDomains": [
+        "youtube.com",
+        "youtube-nocookie.com"
+      ],
+      "requestDomains": [
+        "youtube.com",
+        "youtube-nocookie.com"
+      ],
+      "resourceTypes": [
+        "ping",
+        "xmlhttprequest",
+        "image"
+      ],
+      "regexFilter": "^https://([a-z0-9-]+[.])*youtube(-nocookie)?[.]com/api/stats/ads[?]([^&#]*&)*ad_rmp=1(&|$)"
     }
   }
 ]

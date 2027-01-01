@@ -17,10 +17,31 @@ function playbackGuard(prefs){
    delete document.documentElement.dataset.qlReason;
  },true);
  let route,content,timer,safe=false,opening,closed;
+ // A transient ad report can corroborate a visible player badge, never authorize a seek alone.
+ let lastAd=-Infinity,epoch=0;
+ const recent=()=>performance.now()-lastAd<3500;
+ if(typeof PerformanceObserver==='function'){
+  const observer=new PerformanceObserver(batch=>{
+   if(safe||prefs.disabled||prefs.passive||document.hidden||playlist)return;
+   for(const entry of batch.getEntries()){
+    if(entry.startTime<epoch||!entry.name.includes('el=adunit'))continue;
+    try{
+     const u=new URL(entry.name);
+     if(u.origin===location.origin&&/^\/api\/stats\/(playback|watchtime|atr)$/.test(u.pathname)&&u.searchParams.get('el')==='adunit'){
+      lastAd=entry.startTime;break
+     }
+    }catch{}
+   }
+  });
+  const begin=()=>observer.observe({type:'resource',buffered:true});
+  begin();
+  window.addEventListener('pagehide',()=>observer.disconnect());
+  window.addEventListener('pageshow',e=>{if(e.persisted)begin()});
+ }
  // Match the current watch page before trusting its duration. Never infer an ad from length alone.
  function openingClip(p,v){
    if(!prefs.openingAds||closed||v.currentTime>5||v.readyState<3||v.paused||v.seeking||
-      v.mediaKeys||v.srcObject||v.ended||v.error||location.pathname!=='/watch'||!p.matches('.ad-showing.ad-interrupting')||
+      v.mediaKeys||v.srcObject||v.ended||v.error||location.pathname!=='/watch'||(!p.matches('.ad-showing.ad-interrupting')&&!recent())||
       !v.currentSrc||v.duration>60||v.duration<3||!Number.isFinite(v.duration))return;
    const id=new URL(location.href).searchParams.get('v');
    if(!/^[A-Za-z0-9_-]{11}$/.test(id||''))return;
@@ -32,7 +53,7 @@ function playbackGuard(prefs){
    const m=/^PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?$/.exec(length||'');
    if(!m)return;
    const len=(+m[1]||0)*3600+(+m[2]||0)*60+(+m[3]||0);
-   if(len<=180)return;
+   if(len<90||len<2*v.duration+30)return;
    const badge=Array.from(p.querySelectorAll('.ytp-ad-duration-remaining,.ytp-ad-preview-text,.ytp-ad-simple-ad-badge')).find(el=>el.getClientRects().length&&el.checkVisibility({checkOpacity:true,checkVisibilityCSS:true}));
    if(!badge)return;
    const countdown=badge.textContent.match(/(\d{1,2}):(\d{2})/);
@@ -52,7 +73,7 @@ function playbackGuard(prefs){
  }
  function reset(){
    clearInterval(progress);tracked=null;delete document.documentElement?.dataset.qlReason;
-   delete document.documentElement?.dataset.qlPlayback;clearTimeout(timer);route=videoKey();opening=null;closed=false;content=null;safe=false;recovered=false;clearStable();
+   delete document.documentElement?.dataset.qlPlayback;clearTimeout(timer);epoch=route===undefined?0:performance.now();route=videoKey();lastAd=-Infinity;opening=null;closed=false;content=null;safe=false;recovered=false;clearStable();
  }
  function recover(reason="player error"){
    clearTimeout(timer);
@@ -92,7 +113,7 @@ function playbackGuard(prefs){
      }
      if(playlist)return;
      if(!closed&&v.currentTime>2&&v.readyState>=2&&!player()?.matches('.ad-showing,.ad-interrupting'))closed=true;
-     if(!prefs.gentle&&!player()?.matches('.ad-showing,.ad-interrupting')&&v.readyState>=2&&!v.seeking&&v.duration>180&&Number.isFinite(v.duration)&&v.currentTime>2&&v.currentSrc&&!v.srcObject){
+     if(!prefs.gentle&&!player()?.matches('.ad-showing,.ad-interrupting')&&v.readyState>=2&&!v.seeking&&v.duration>=90&&Number.isFinite(v.duration)&&v.currentTime>2&&v.currentSrc&&!v.srcObject){
        if(content?.src!==v.currentSrc)content={len:v.duration,src:v.currentSrc}
      }
    },true)
@@ -107,7 +128,7 @@ function playbackGuard(prefs){
    if(safe)return false;
    if(!recovered&&!playlist&&p&&v){
     const reference=content?(!prefs.gentle&&content):openingClip(p,v);
-    if(reference)detectBreak(p,v,reference,true,recover);
+    if(reference)detectBreak(p,v,reference,true,recover,recent());
    }
    return !safe;
  }

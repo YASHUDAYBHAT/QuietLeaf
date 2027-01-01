@@ -9,13 +9,13 @@ const detectBreak=(()=>{
   [/(^|\.)netflix\.com$/, '[data-uia="ad-countdown"]']
  ].find(([domain])=>domain.test(host))?.[1];
  const ottMarkers='.vjs-ad-remaining-time,.vjs-ad-label,[data-testid="ad-countdown"],[data-testid="ad-timer"],.ad-countdown,.ad-timer'+(markerFor?','+markerFor:'');
- return (root,v,content,yt,halt)=>{
+ return (root,v,content,yt,halt,unit=false)=>{
   if(document.hidden||document.documentElement.dataset.qlPlayback==='compatibility'||
      !v.isConnected||v.paused||v.ended||v.seeking||v.error||v.mediaKeys||v.srcObject||
-     v.readyState<3||!v.currentSrc||(content.clip?v.currentSrc!==content.clip:v.currentSrc===content.src)||!(content.len>180)||
+     v.readyState<3||!v.currentSrc||(content.clip?v.currentSrc!==content.clip:v.currentSrc===content.src)||!(yt?content.len>=90&&content.len>=2*v.duration+30:content.len>180)||
      !(v.duration>=3&&v.duration<=120&&v.currentTime>.05&&v.currentTime<v.duration-1)||
      root.matches('.ytp-live,.ytp-remote,.ytp-player-minimized,.vjs-live,[data-live="true"]')||
-     !root.matches(yt?'.ad-interrupting':breakState)||root.querySelectorAll('video').length!==1)return;
+     !root.matches(yt?(unit?'.ad-interrupting,.ad-showing':'.ad-interrupting'):breakState)||root.querySelectorAll('video').length!==1)return;
   const markers=root.querySelectorAll(yt?'.ytp-ad-duration-remaining,.ytp-ad-preview-text,.ytp-ad-progress-list,.ytp-ad-simple-ad-badge':ottMarkers);
   if(!Array.from(markers).some(m=>m.getClientRects().length&&m.checkVisibility({checkOpacity:true,checkVisibilityCSS:true})))return;
   let clip=clips.get(v);
@@ -28,7 +28,7 @@ const detectBreak=(()=>{
    for(const ranges of [v.buffered,v.seekable]){
     let covered=false;
     for(let i=ranges.length-1;i>=0;i--){
-     if(ranges.start(i)<=v.currentTime&&ranges.end(i)>=(content.clip?v.duration-.03:target+.1)){covered=true;break}
+     if(ranges.start(i)<=v.currentTime&&ranges.end(i)>=(yt?v.duration-.03:target+.1)){covered=true;break}
     }
     if(!covered)return
    }
