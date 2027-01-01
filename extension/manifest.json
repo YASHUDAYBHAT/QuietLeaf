@@ -82,7 +82,10 @@
         "youtube.js",
         "cinema.js"
       ],
-      "run_at": "document_start"
+      "run_at": "document_start",
+      "exclude_matches": [
+        "https://www.youtube.com/*"
+      ]
     },
     {
       "matches": [
@@ -93,7 +96,10 @@
         "guard.js"
       ],
       "world": "MAIN",
-      "run_at": "document_start"
+      "run_at": "document_start",
+      "exclude_matches": [
+        "https://www.youtube.com/*"
+      ]
     },
     {
       "matches": [
@@ -104,7 +110,10 @@
         "features.js",
         "shield.js"
       ],
-      "run_at": "document_start"
+      "run_at": "document_start",
+      "exclude_matches": [
+        "https://www.youtube.com/*"
+      ]
     },
     {
       "matches": [
@@ -152,7 +161,10 @@
       "js": [
         "stream.js"
       ],
-      "run_at": "document_idle"
+      "run_at": "document_idle",
+      "exclude_matches": [
+        "https://www.youtube.com/*"
+      ]
     }
   ],
   "minimum_chrome_version": "120",
@@ -164,7 +176,7 @@
   "content_security_policy": {
     "extension_pages": "script-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'; connect-src 'self' https://sponsor.ajay.app"
   },
-  "version_name": "5.1 beta",
+  "version_name": "5.1 network diagnostic",
   "optional_permissions": [
     "browsingData"
   ]
