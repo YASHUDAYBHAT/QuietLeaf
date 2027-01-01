@@ -7,13 +7,13 @@
  });
  function count(key){document.dispatchEvent(new CustomEvent('ql-guard',{detail:key}))}
  window.open=function(...args){
-   if(config?.popups && (!navigator.userActivation.isActive||performance.now()-last<750||config.family) && !['_self','_parent','_top'].includes(args[1])){
+   if(config?.popups && (!navigator.userActivation.isActive||performance.now()-last<750||(config.family&&(!args[0]||!String(args[0]).startsWith(location.origin+'/')))) && !['_self','_parent','_top'].includes(args[1])){
      count('popup');return null;
    }
    last=performance.now();return Reflect.apply(nativeOpen,this,args);
  };
  if(ask)Notification.requestPermission=function(callback){
-   if(config?.quiet&&config.notifications&&Notification.permission==='default'){
+   if((config?.quiet||config?.family)&&config.notifications&&Notification.permission==='default'){
      count('notice');if(typeof callback==='function')queueMicrotask(()=>callback('default'));
      return Promise.resolve('default');
    }

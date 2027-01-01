@@ -3,7 +3,7 @@
   let id='',hadContent=false,pre=false,duration=0,pending=null,ad=false;
   let panel, lastGood=0, movedAt=0, dismissed=false;
   function clear(){panel?.remove();panel=null;pending=null}
-  let retrying=false, wasPlaying=false;
+  let wasPlaying=false;
   let tries=0, retryAt=0;
   function offer(goal){
     const player=document.getElementById('movie_player');
@@ -26,7 +26,7 @@
   function check(){
     const next=active();
     if(id!==next){
-      lastGood=0;movedAt=0;dismissed=false;retrying=false;wasPlaying=false;tries=0;retryAt=0;id=next;hadContent=false;pre=false;duration=0;clear();clip=null;ad=false;
+      lastGood=0;movedAt=0;dismissed=false;wasPlaying=false;tries=0;retryAt=0;id=next;hadContent=false;pre=false;duration=0;clear();clip=null;ad=false;
     }
     if(!id||!/^[\w-]{11}$/.test(id))return;
     const p=document.getElementById('movie_player'),v=p?.querySelector('video.html5-main-video');
