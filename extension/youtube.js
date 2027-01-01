@@ -16,7 +16,7 @@ chrome.runtime.sendMessage('enabled').then(enabled=>{
     const video=player?.querySelector('video.html5-main-video');
     if(saved && (video!==saved.video || video.currentSrc!==saved.src)) restore();
     if(!player) return;
-    const skip=player.querySelector('.ytp-skip-ad-button,.ytp-ad-skip-button,.ytp-ad-skip-button-modern');
+    const skip=[...player.querySelectorAll('.ytp-skip-ad-button,.ytp-ad-skip-button,.ytp-ad-skip-button-modern,.ytp-ad-skip-button-container button,.ytp-skip-ad-button__text')].find(el=>!el.disabled&&el.getClientRects().length&&getComputedStyle(el).visibility==='visible');
     if(skip && !skip.disabled && skip.getClientRects().length && getComputedStyle(skip).visibility==='visible' && performance.now()-lastClick>1000){
       lastClick=performance.now();
       skip.click();

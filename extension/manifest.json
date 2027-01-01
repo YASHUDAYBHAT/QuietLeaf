@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "QuietLeaf Ad Blocker",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "description": "Block requests to common advertising networks and pause blocking on sites you choose.",
   "icons": {
     "16": "leaf16.png",
