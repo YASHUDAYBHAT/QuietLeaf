@@ -10,7 +10,7 @@
     if(document.querySelector('ytd-live-chat-frame, [role="dialog"][open], input[type="file"]:not(:placeholder-shown):focus'))return false;
     for(const el of document.querySelectorAll('textarea,[contenteditable="true"],input:not([type]),input[type="text"],input[type="search"],input[type="file"]')){
       if(el===document.activeElement)return false;
-      if(el.closest('ytd-searchbox,yt-searchbox')&&el.defaultValue===el.value)continue;
+      if(el.closest('ytd-searchbox,yt-searchbox'))continue;
       if((el.value??el.textContent??'').trim())return false;
     }
     try{
@@ -26,7 +26,7 @@
     if(retrying)return;
     const target=new URL(location.href);
     target.searchParams.delete('start');target.searchParams.delete('time_continue');
-    target.searchParams.set('t',Math.round(goal)+'s');target.hash='';
+    target.searchParams.set('t',Math.floor(goal)+'s');target.hash='';
     if(!target.searchParams.has('list')&&canResume(goal)){
       retrying=true;
       if(target.href===location.href)location.reload();else location.replace(target.href);
@@ -81,13 +81,12 @@
       // Match a separate, finite ad timeline. Never seek the programme itself.
       const info=window.ytInitialPlayerResponse?.videoDetails;
       const length=duration||(info?.videoId===id?Number(info.lengthSeconds):0);
-      if(!length||!p.classList.contains('ad-interrupting')||v.readyState<2||v.seeking||
+      if(!length||!p.classList.contains('ad-interrupting')||v.readyState<1||v.seeking||
          Math.abs(v.duration-length)<3||v.duration-v.currentTime<0.4||!v.currentSrc)return;
       if(!p.querySelector('.ytp-ad-player-overlay-layout,.ytp-ad-duration-remaining,.ytp-ad-progress-list'))return;
       if(!clip||clip.src!==v.currentSrc||Math.abs(clip.len-v.duration)>1){
         clip={src:v.currentSrc,len:v.duration,tries:0,time:0};
       }
-      // Seeking before a frame has loaded can strand the player on the ad.
       if(clip.tries>=2||(clip.tries&&performance.now()-clip.time<850))return;
       if(!v.seekable.length||v.seekable.end(v.seekable.length-1)<v.duration-0.25)return;
       clip.time=performance.now();clip.tries++;
@@ -108,7 +107,7 @@
     }
   }
   // Catch newly loaded ad media before the slower watchdog tick.
-  for(const type of ['loadeddata','playing','canplay']){
+  for(const type of ['loadedmetadata','loadeddata','playing','durationchange']){
     document.addEventListener(type,e=>{
       if(e.target.matches?.('#movie_player.ad-showing video.html5-main-video'))check();
     },true);
