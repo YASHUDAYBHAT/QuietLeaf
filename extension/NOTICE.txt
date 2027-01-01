@@ -1,0 +1,5 @@
+HaGeZi Multi LIGHT 2026.1230.0300.31 by HaGeZi
+https://github.com/hagezi/dns-blocklists
+HaGeZi-source.txt and filters.json are distributed under GPL version 3. See GPL-3.txt.
+QuietLeaf conversion, 30 December 2026: select plain domain rules, sort and group in sets of 500 for subresource blocking. Original list included.
+Optional sponsor segments provided by SponsorBlock https://sponsor.ajay.app/ and its contributors.

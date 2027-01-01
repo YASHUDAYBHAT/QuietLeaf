@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "QuietLeaf Ad Blocker",
-  "version": "1.2.0",
+  "version": "2.0.0",
   "description": "Block requests to common advertising networks and pause blocking on sites you choose.",
   "icons": {
     "16": "leaf16.png",
@@ -20,7 +20,8 @@
   },
   "permissions": [
     "declarativeNetRequest",
-    "activeTab"
+    "activeTab",
+    "storage"
   ],
   "declarative_net_request": {
     "rule_resources": [
@@ -28,6 +29,11 @@
         "id": "ads",
         "enabled": true,
         "path": "ads.json"
+      },
+      {
+        "id": "light",
+        "enabled": true,
+        "path": "filters.json"
       }
     ]
   },
@@ -53,6 +59,29 @@
         "youtube.js"
       ],
       "run_at": "document_start"
+    },
+    {
+      "matches": [
+        "http://*/*",
+        "https://*/*"
+      ],
+      "js": [
+        "guard.js"
+      ],
+      "world": "MAIN",
+      "run_at": "document_start"
+    },
+    {
+      "matches": [
+        "http://*/*",
+        "https://*/*"
+      ],
+      "js": [
+        "features.js"
+      ],
+      "run_at": "document_start"
     }
-  ]
+  ],
+  "minimum_chrome_version": "120",
+  "options_page": "dashboard.html"
 }

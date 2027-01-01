@@ -32,10 +32,19 @@ async function render(){
 function fail(e){$('error').textContent=e.message}
 async function change(update){
   $('error').textContent='';
-  document.querySelectorAll('button').forEach(b=>b.disabled=true);
-  try{await net.updateDynamicRules(update)}catch(e){fail(e)}
+  document.querySelectorAll('#toggle,#list button').forEach(b=>b.disabled=true);
+  try{await net.updateDynamicRules(update);const [tab]=await chrome.tabs.query({active:true,currentWindow:true});if(tab?.id&&/^https?:/.test(tab.url))await chrome.tabs.reload(tab.id)}catch(e){fail(e)}
   await render().catch(fail);
 }
 render().catch(fail);
 
 
+
+async function mode(){
+ const {prefs={}}=await chrome.storage.local.get('prefs');
+ $('focus').textContent='Quiet Mode · '+(prefs.quiet?'On':'Off');
+ $('focus').setAttribute('aria-pressed',String(!!prefs.quiet));
+ $('focus').onclick=async()=>{await chrome.storage.local.set({prefs:{...prefs,quiet:!prefs.quiet}});await mode()};
+}
+$('dash').onclick=()=>chrome.runtime.openOptionsPage();
+mode();

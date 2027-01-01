@@ -1,0 +1,22 @@
+(() => {
+ const nativeOpen=window.open, ask=window.Notification?.requestPermission;
+ let config={};
+ document.addEventListener('ql-options',event=>{
+   if(typeof event.detail!=='string')return;
+   try{config=JSON.parse(event.detail)}catch{return}
+ });
+ function count(key){document.dispatchEvent(new CustomEvent('ql-guard',{detail:key}))}
+ window.open=function(...args){
+   if(config?.popups && !navigator.userActivation.isActive && args[0] && !['_self','_parent','_top'].includes(args[1])){
+     count('popup');return null;
+   }
+   return Reflect.apply(nativeOpen,this,args);
+ };
+ if(ask)Notification.requestPermission=function(callback){
+   if(config?.quiet&&config.notifications&&Notification.permission==='default'){
+     count('notice');if(typeof callback==='function')queueMicrotask(()=>callback('default'));
+     return Promise.resolve('default');
+   }
+   return Reflect.apply(ask,this,arguments);
+ };
+})();
