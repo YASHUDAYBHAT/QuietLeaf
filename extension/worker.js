@@ -1,9 +1,9 @@
 const defaults={quiet:false,shorts:true,comments:true,related:true,autoplay:true,notifications:true,popups:true,redirects:true,cookies:true,sponsor:false,extras:true};
 let queue=Promise.resolve();
 async function handle(msg,sender){
-  const url=new URL(sender.url);
+  const url=new URL(sender.url);if(msg.type==='readMedia'||msg.type==='writeMedia'){mediaQueue=mediaQueue.catch(()=>{}).then(()=>media(msg,sender));return mediaQueue}
   if(msg==='resetCounters'&&sender.url===chrome.runtime.getURL('dashboard.html')){
-    pendingCount=0;
+    pendingCount=0;pendingAds=0;pendingPrivacy=0;pendingCompanies={};
     queue=queue.catch(()=>{}).then(()=>chrome.storage.local.remove('stats'));
     return queue;
   }
@@ -15,11 +15,12 @@ async function handle(msg,sender){
     const {prefs={},hidden={},family}=await chrome.storage.local.get(['prefs','hidden','family']);
     
     
-    return {...defaults,...prefs,...(prefs?.student?{quiet:true,shorts:true,related:true,autoplay:true}:{}),...(prefs?.senior?{scam:true}:{}),...(family?{family:true,popups:true,redirects:true,notifications:true,scam:true}:{}),selectors:hidden[url.hostname]||[]};
+    return {...defaults,...prefs,...(prefs.level&&prefs.level!=='balanced'?{clean:true,redirects:true,popups:true}:{}),...(prefs?.student?{quiet:true,shorts:true,related:true,autoplay:true}:{}),...(prefs?.senior?{scam:true}:{}),...(family?{family:true,popups:true,redirects:true,notifications:true,scam:true}:{}),selectors:hidden[url.hostname]||[]};
   }
-  if(msg.type==='record'&&['cookies','popup','redirect','skip','sponsor','notice'].includes(msg.key)){
+  if(msg.type==='record'&&['cookies','popup','redirect','skip','sponsor','notice','warnings'].includes(msg.key)){
     queue=queue.catch(()=>{}).then(async()=>{
       const {stats={}}=await chrome.storage.local.get('stats');
+      bucket(stats)[msg.key]=(bucket(stats)[msg.key]||0)+1;
       stats[msg.key]=(stats[msg.key]||0)+1;
       stats.seconds=(stats.seconds||0)+Math.max(0,Math.min(1800,Number(msg.seconds)||0));
       await chrome.storage.local.set({stats});
@@ -48,17 +49,34 @@ chrome.runtime.onMessage.addListener((m,s,r)=>{handle(m,s).catch(()=>null).then(
 // Only retain hostname, type and rule references for this open tab.
 // No paths, query strings or request bodies are written to storage.
 const dnr=chrome.declarativeNetRequest,session=chrome.storage.session;
-const staticIds=new Set(['ads','light','threat','extra']);
+const staticIds=new Set(['ads','light','threat','extra','strict','ghost','finger','mail']);
 let pendingCount=0, countTimer;
-function counted(){
+let pendingAds=0,pendingPrivacy=0,pendingCompanies={};
+function bucket(s){
+ const date=new Date().toISOString().slice(0,10);
+ const days=s.days??={};
+ for(const k of Object.keys(days))if(Date.now()-Date.parse(k)>366*86400000)delete days[k];
+ return days[date]??={};
+}
+const providers={'Google':['doubleclick.net','google-analytics.com','googletagmanager.com','googlesyndication.com'],'Meta':['connect.facebook.net','pixel.facebook.com'],'Microsoft':['clarity.ms','bat.bing.com','events.data.microsoft.com'],'Sentry':['sentry.io','sentry-cdn.com','getsentry.com'],'Bugsnag':['bugsnag.com'],'TikTok':['analytics.tiktok.com'],'LinkedIn':['ads.linkedin.com','snap.licdn.com'],'Hotjar':['hotjar.com']};
+function counted(rule,r){
+ const host=new URL(r.url).hostname;
+ for(const [name,domains] of Object.entries(providers))if(domains.some(d=>host===d||host.endsWith('.'+d))){pendingCompanies[name]=(pendingCompanies[name]||0)+1;break}
+
+ if(rule.rulesetId==='ads'||rule.rulesetId==='extra'&&[5,6,7].includes(rule.ruleId))pendingAds++;
+ if(['strict','ghost','finger','mail'].includes(rule.rulesetId)||rule.rulesetId==='extra'&&[4,8].includes(rule.ruleId))pendingPrivacy++;
  pendingCount++;
  if(countTimer)return;
  countTimer=setTimeout(()=>{
    countTimer=null;
-   const n=pendingCount;pendingCount=0;
+   const n=pendingCount,companies=pendingCompanies,ads=pendingAds,privacy=pendingPrivacy;pendingCount=0;pendingAds=0;pendingPrivacy=0;pendingCompanies={};
    queue=queue.catch(()=>{}).then(async()=>{
      const {stats={}}=await chrome.storage.local.get('stats');
      stats.network=(stats.network||0)+n;
+     stats.ads=(stats.ads||0)+ads;stats.privacy=(stats.privacy||0)+privacy;
+     const day=bucket(stats);day.hours??=Array(24).fill(0);day.hours[new Date().getUTCHours()]+=n;day.network=(day.network||0)+n;
+     day.companies??={};
+     for(const [k,v] of Object.entries(companies))day.companies[k]=(day.companies[k]||0)+v;
      await chrome.storage.local.set({stats});
    });
  },350);
@@ -79,7 +97,7 @@ chrome.tabs.onUpdated.addListener((tab,info)=>{
 });
 dnr.onRuleMatchedDebug?.addListener(({rule,request:r})=>{
  if(!staticIds.has(rule.rulesetId)||r.tabId<0)return;
- counted();const tab=r.tabId;
+ counted(rule,r);const tab=r.tabId;
  let origin,host;
  try{host=new URL(r.url).hostname;origin=r.type==='main_frame'?host:new URL(r.initiator).hostname}catch{return}
  if(!host||!origin)return;
@@ -117,3 +135,48 @@ chrome.storage.onChanged.addListener(async(changes,area)=>{
    chrome.tabs.sendMessage(tab.id,'settingsChanged').catch(()=>{});
  }
 });
+
+let mediaQueue=Promise.resolve();
+async function media(m,s){
+ const u=new URL(s.url);
+ if(s.frameId!==0||u.origin!=='https://www.youtube.com'||s.tab.incognito)return;
+ const page=new URL((await chrome.tabs.get(s.tab.id)).url);
+ if(page.origin!==u.origin||page.pathname!='/watch'||page.searchParams.get('v')!==m.video||!/^[-\w]{11}$/.test(m.video))return;
+ const {prefs={},positions={},audio={}}=await chrome.storage.local.get(['prefs','positions','audio']);
+ if(m.type==='readMedia'){
+  const entry=positions[m.video];
+  return {speed:prefs.speed?audio.speed:null,volume:prefs.volume?audio.volume:null,time:prefs.resume&&entry?.date>Date.now()-2592000000?entry.time:null}
+ }
+ const change={};
+ if(prefs.resume&&Number.isFinite(m.time)){
+   delete positions[m.video];
+   if(m.time>10&&m.time<86400)positions[m.video]={time:m.time,date:Date.now()};
+   while(Object.keys(positions).length>50)delete positions[Object.keys(positions)[0]];
+   change.positions=positions;
+ }
+ if(prefs.speed&&m.speed>=.25&&m.speed<=4){audio.speed=m.speed;change.audio=audio}
+ if(prefs.volume&&m.volume>=0&&m.volume<=1){audio.volume=m.volume;change.audio=audio}
+ if(Object.keys(change).length)await chrome.storage.local.set(change);
+}
+chrome.alarms.get('maintenance').then(a=>{if(!a)chrome.alarms.create('maintenance',{periodInMinutes:1440})});
+chrome.runtime.onInstalled.addListener(async()=>{
+ const {prefs={},optionalLists=[]}=await chrome.storage.local.get(['prefs','optionalLists']);
+ const ids=optionalLists.filter(k=>['mail','finger'].includes(k));
+ if(['strict','ghost'].includes(prefs.level))ids.push('strict');
+ if(prefs.level==='ghost')ids.push('ghost');
+ if(ids.length)await chrome.declarativeNetRequest.updateEnabledRulesets({enableRulesetIds:ids});
+});
+chrome.alarms.onAlarm.addListener(async a=>{
+ if(a.name!=='maintenance')return;
+ const {cleanup=[],positions={}}=await chrome.storage.local.get(['cleanup','positions']);
+ for(const [key,val] of Object.entries(positions))if(val.date<Date.now()-2592000000)delete positions[key];
+ await chrome.storage.local.set({positions});
+ if(!cleanup.length||!await chrome.permissions.contains({permissions:['browsingData']}))return;
+ const tabs=await chrome.tabs.query({});
+ if(tabs.some(t=>!t.url||t.pendingUrl))return;
+ for(const origin of cleanup){
+ if(!/^https:\/\/[a-z0-9.-]+$/.test(origin)||tabs.some(t=>t.url.startsWith(origin+'/')))continue;
+ await chrome.browsingData.remove({origins:[origin],since:0},{localStorage:true,indexedDB:true,cacheStorage:true});
+ }
+});
+

@@ -16,6 +16,10 @@ const refs={
  ads:['QuietLeaf Ads','Advertising provider. Its requests may load ads or measure views.','विज्ञापन सेवा। यह विज्ञापन दिखा सकती है या व्यू गिन सकती है।'],
  light:['HaGeZi Multi LIGHT','Listed for ads, analytics, tracking or other unwanted activity. The exact purpose is unknown.','विज्ञापन, ट्रैकिंग या अन्य अवांछित गतिविधि की सूची में है। सटीक उद्देश्य अज्ञात है।'],
  threat:['HaGeZi TIF mini','A threat feed flagged this domain. It may host phishing or harmful software.','खतरे की सूची में शामिल है। यह फ़िशिंग या हानिकारक सॉफ़्टवेयर से जुड़ा हो सकता है।'],
+ strict:['Strict','Social pixel or telemetry endpoint.','ट्रैकिंग सेवा।'],
+ ghost:['Ghost','Third-party beacon or analytics endpoint.','ट्रैकिंग सेवा।'],
+ mail:['Mail','Possible email tracking pixel.','ईमेल पिक्सेल।'],
+ finger:['Fingerprint','Device identification provider.','डिवाइस पहचान।'],
  extra:['QuietLeaf Extras','A mining service or embedded social widget.','क्रिप्टो माइनिंग सेवा या सोशल विजेट।']
 };
 async function requireAccess(){

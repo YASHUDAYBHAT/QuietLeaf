@@ -16,6 +16,7 @@ const css={
 function apply(){
  document.dispatchEvent(new CustomEvent('ql-options',{detail:JSON.stringify({popups:c.popups,family:c.family,quiet:c.quiet,notifications:c.notifications})}));
  const rules=['.adbox.banner_ads.adsbox,.textads,.ad-banner,.native-ad,.ad-slot,.sponsored-ad,[data-ad-slot],.outbrain-widget,.taboola-widget,ins.adsbygoogle,iframe[id^="google_ads_iframe"],div[id^="div-gpt-ad-"]'];
+ if(/^(www\.)?google\.(com|co\.in|co\.uk|de|fr|ca|com\.au|co\.jp)$/.test(location.hostname)&&location.pathname==='/search')rules.push('#tads','#tadsb','#bottomads','[data-text-ad]','[data-pla-slot]');
  if(c.news)rules.push('.newsletter-popup,.newsletter-modal,[data-newsletter-popup]');
  if(c.social!==false)rules.push('.fb-like,.twitter-share-button,.addthis_toolbox,.sharethis-inline-share-buttons');
  if(c.quiet){
@@ -95,7 +96,7 @@ function updateVideo(){
    id=current;segments=[];seen.clear();generation++;
    if(c.sponsor&&current)lookup(current,generation);
  }
- if(c.quiet&&c.autoplay){
+ if(c.quiet&&c.autoplay&&!new URL(location.href).searchParams.has('list')){
    const cancel=player.querySelector('.ytp-autonav-endscreen-upnext-cancel-button');
    if(cancel && (v.ended||cancel.getClientRects().length) && !player.classList.contains('ad-showing') && !clicked.has(cancel)){
      clicked.add(cancel);cancel.click()

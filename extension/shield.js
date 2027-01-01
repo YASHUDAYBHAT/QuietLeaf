@@ -37,6 +37,7 @@
  if(prefs.scam===false&&!prefs.family)return;
  let warning,shown=false;
  function warn(message,next){
+   chrome.runtime.sendMessage({type:'record',key:'warnings'}).catch(()=>{});
    warning?.remove();
    const node=document.createElement('div');warning=node;
    node.dataset.quietleaf='warning';

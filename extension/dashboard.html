@@ -1,10 +1,25 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>QuietLeaf · Dashboard</title><link rel="stylesheet" href="dashboard.css">
-<header><img src="leaf48.png" alt="">QuietLeaf <small>4.1 beta</small><a href="https://buymeacoffee.com/ragnaroko" target="_blank" rel="noreferrer">Buy me a coffee ↗</a></header>
-<nav><a href="#overview">Overview</a><a href="#familyPanel">Family</a><a href="#controls">Protection</a><a href="#custom">Custom rules</a></nav><main id="overview"><section><div class="eyebrow">ON THIS DEVICE</div><h1>Protection activity</h1><div id="numbers"></div>
+<header><img src="leaf48.png" alt="">QuietLeaf <small>5.0 beta</small><a href="https://buymeacoffee.com/ragnaroko" target="_blank" rel="noreferrer">Buy me a coffee ↗</a></header>
+<nav><a href="#overview">Overview</a><a href="#trends">Reports</a><a href="#privacy">Privacy</a><a href="#familyPanel">Family</a><a href="#controls">Protection</a><a href="#custom">Custom rules</a></nav><main id="overview"><section><div class="eyebrow">ON THIS DEVICE</div><h1>Protection activity</h1><div id="numbers"></div>
 <p>Network counts start with 4.1 in unpacked builds. Skip clicks count button presses. Sponsor skips count separate community segments.</p><p id="sponsorState" aria-live="polite"></p><button id="reset">Reset totals</button></section>
+<section id="trends"><div class="eyebrow">LOCAL REPORT · UTC</div><h2>Requests over time</h2>
+<div class="rail"><button data-days="1">Today</button><button data-days="7">Week</button><button data-days="30">Month</button><button id="theme">Light / dark</button></div>
+<h3 id="summary"></h3><div id="plot"></div><p id="detail" aria-live="polite"></p>
+<h3>Recognized providers</h3><div id="companies"></div>
+<p>Only matched domains with a known provider are listed. Charts start at installation of 5.0. Today shows UTC hours. Ad and privacy hits are subsets of requests, based on the matching rule.</p>
+<div class="rail"><button id="report">Download report</button><button id="card">Save share card</button></div>
+<h3>Open websites</h3><p>Choose a site for individual rules and measured load comparisons. Site names stay out of downloads.</p><div id="sites"></div></section>
+<section id="privacy"><div class="eyebrow">NETWORK PROTECTION</div><h2>Privacy level</h2>
+<div class="rail"><button data-mode="balanced">Balanced</button><button data-mode="strict">Strict</button><button data-mode="ghost">Ghost</button></div>
+<p id="level"></p><p>Strict adds pixel and telemetry filters and enforces link cleanup, popup and redirect guards. Ghost also blocks third-party beacons and more analytics services. Sign-in or embedded tools may break. Refresh open pages after changes.</p>
+<button data-list="finger">Fingerprint provider filter</button> <button data-list="mail">Mail pixel filter</button>
+<p>Optional filters cover known device-identification services and recognizable tracking images in Gmail, Outlook and Yahoo Mail. Proxied pixels and first-party scripts may still work.</p>
+<h3>Daily site cleanup</h3><p>Only for selected HTTPS sites when closed. Deletes local storage, IndexedDB and Cache Storage, including unsynced work. Cookies remain. Requires optional permission.</p>
+<input id="origin" placeholder="https://example.com" aria-label="HTTPS origin"><button id="addOrigin">Schedule cleanup</button><div id="origins"></div>
+<button id="erase">Forget playback history and preferences</button></section>
 <section id="familyPanel"><h2>Family Mode</h2><b id="lockState"></b><p>Locks changes inside QuietLeaf and enables stricter popup and scam controls. Existing permanent exceptions stay in place. Check them first. Refresh open pages after enabling. A browser owner can disable or remove the extension.</p><input type="password" id="pin" aria-label="PIN" inputmode="numeric" placeholder="6–12 digits" maxlength="12"><input type="password" id="confirmPin" aria-label="Confirm PIN" placeholder="Repeat PIN" maxlength="12"><button id="pinAction"></button> <button id="endFamily" hidden>Disable Family Mode</button><p role="alert" id="pinError"></p></section>
 <div id="controls"></div>
 <section><h2>Extension health</h2><p id="health">Checking local filter groups…</p><p>Filter snapshot dated 30 Dec 2026. To check for conflicts, compare with other blockers disabled. QuietLeaf does not inspect your installed extensions.</p></section><section id="custom"><h2>Hide more distractions</h2><p>In Quiet Mode, hide matching elements on a specific site. Enter a hostname and one CSS selector per line. Leave selectors blank to clear the rule.</p>
 <form><input id="host" placeholder="example.com" aria-label="Hostname" required><textarea id="css" placeholder=".newsletter-banner" aria-label="CSS selectors"></textarea><button>Save site rules</button></form><div id="saved"></div></section>
 <footer>Network filters include <a href="https://github.com/hagezi/dns-blocklists">HaGeZi Multi LIGHT</a> · 101,058 entries plus 130,303 HaGeZi TIF mini threat entries · 30 Dec 2026. Update by installing a new release. <a href="NOTICE.txt">Credits</a></footer>
-</main><output aria-live="polite"></output><script src="lock.js"></script><script src="dashboard.js"></script></html>
+</main><output aria-live="polite"></output><script src="lock.js"></script><script src="dashboard.js"></script><script src="reports.js"></script></html>

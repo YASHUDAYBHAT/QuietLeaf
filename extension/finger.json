@@ -1,0 +1,1 @@
+[{"id": 1, "priority": 2, "action": {"type": "block"}, "condition": {"requestDomains": ["fpjs.io", "fpjscdn.net", "fingerprintjs.com", "fingerprint.com", "device-api.arkoselabs.com"], "domainType": "thirdParty"}}]

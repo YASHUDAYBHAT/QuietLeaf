@@ -1,5 +1,7 @@
 const $=s=>document.querySelector(s),store=chrome.storage.local;
 const groups=[
+ ['Streaming websites','On supported streaming domains, look for visible Skip Ad buttons in video players. Never skips intros or moves the video timeline. Turn off if a player behaves unexpectedly.',{stream:'Use available Skip Ad controls'}],
+ ['YouTube studio','Refresh existing tabs after changing these options. Resume stores up to 50 video IDs and positions locally for 30 days. Explicit time links and playlists take priority.',{cinema:'Cinema • hide sidebar, comments and end cards',blur:'Blur thumbnails until hover',spam:'Hide suspected scam comments',volume:'Remember volume',speed:'Remember playback speed',resume:'Resume videos on this device'}],
  ['Performance and playback','Compatibility leaves video timelines alone during ads. Turn off SponsorBlock too if you want no sponsor skips. Low power checks page changes less frequently.',{eco:'Low power for older PCs',gentle:'YouTube compatibility mode',senior:'Larger warnings and settings for seniors',student:'Student Mode • hide Shorts, feeds, recommendations and Up Next'}],
  ['Quiet Mode','Choose what to hide when Quiet Mode is on. QuietLeaf cancels supported Up Next countdowns without changing your YouTube account settings.',{quiet:'Enable Quiet Mode',shorts:'Hide Shorts shelves and links',comments:'Hide YouTube comments',related:'Hide recommendations and end screens',extras:'Hide shopping panels and end cards',autoplay:'Cancel YouTube Up Next countdowns',notifications:'Dismiss new notification requests'}],
  ['Everyday protection','These controls work independently of Quiet Mode. Pause a site in the popup if sign-in or payments break.',{cookies:'Reject optional cookies on supported banners',popups:'Block scripted popups without a recent click',redirects:'Guard against cross-site meta refresh redirects'}],
@@ -9,10 +11,10 @@ let timeout;
 function note(s){$('output').textContent=s;clearTimeout(timeout);timeout=setTimeout(()=>$('output').textContent='',3500)}
 async function refresh(){
  const {prefs={},stats={},hidden={}}=await store.get(['prefs','stats','hidden']);
- for(const input of document.querySelectorAll('label input'))input.checked=prefs[input.id]??!['quiet','sponsor','news','eco','gentle','senior','student'].includes(input.id);
+ for(const input of document.querySelectorAll('label input'))input.checked=(['strict','ghost'].includes(prefs.level)&&['popups','redirects','clean'].includes(input.id))?true:prefs[input.id]??!['quiet','sponsor','news','cinema','blur','spam','volume','speed','resume','eco','gentle','senior','student'].includes(input.id);
  document.body.classList.toggle('large',!!prefs.senior);
  $('#numbers').replaceChildren();
- for(const [label,value] of [['Requests blocked',stats.network],['Skip clicks',stats.skip],['Sponsor skips',stats.sponsor],['Cookie rejects',stats.cookies],['Popup blocks',stats.popup],['Prompt dismissals',stats.notice]]){
+ for(const [label,value] of [['Requests blocked',stats.network],['Skip clicks',stats.skip],['Sponsor skips',stats.sponsor],['Cookie rejects',stats.cookies],['Popup blocks',stats.popup],['Prompt dismissals',stats.notice],['Scam warnings',stats.warnings],['Ad rule hits',stats.ads],['Privacy rule hits',stats.privacy]]){
  const div=document.createElement('div'),b=document.createElement('strong');b.textContent=value||0;div.append(b,label);$('#numbers').append(div)}
  $('#saved').replaceChildren();
  for(const [host,list] of Object.entries(hidden)){const b=document.createElement('button');b.textContent=host;b.onclick=()=>{$('#host').value=host;$('#css').value=list.join('\n')};$('#saved').append(b)}
@@ -42,7 +44,7 @@ async function status(){
 }
 status();
 chrome.storage.onChanged.addListener((changes,area)=>{
- if(area==='local')refresh();
+ if(area==='local'&&(changes.prefs||changes.stats||changes.hidden))refresh();
  if(changes.prefs||changes.sponsorStatus)status()
 });refresh().then(familyPanel);
 setInterval(async()=>{if(!await unlocked()){
@@ -50,6 +52,6 @@ setInterval(async()=>{if(!await unlocked()){
  document.querySelectorAll('main input,main button,main textarea').forEach(n=>{if(!n.closest('#familyPanel'))n.disabled=true})}},10000);
 
 chrome.declarativeNetRequest.getEnabledRulesets().then(ids=>{
- const missing=chrome.runtime.getManifest().declarative_net_request.rule_resources.filter(r=>!ids.includes(r.id));
+ const missing=chrome.runtime.getManifest().declarative_net_request.rule_resources.filter(r=>r.enabled&&!ids.includes(r.id));
  $('#health').textContent=missing.length?'Inactive filter groups • '+missing.map(r=>r.id).join(', '):ids.length+' filter groups active';
 }).catch(()=>$('#health').textContent='Filter status unavailable');

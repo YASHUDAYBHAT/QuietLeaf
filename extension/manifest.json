@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "QuietLeaf Ad Blocker",
-  "version": "4.1.0",
+  "version": "5.0.0",
   "description": "Local request filtering, scam warnings, YouTube controls and site-specific troubleshooting.",
   "icons": {
     "16": "leaf16.png",
@@ -46,6 +46,26 @@
         "id": "extra",
         "enabled": true,
         "path": "extra.json"
+      },
+      {
+        "id": "strict",
+        "enabled": false,
+        "path": "strict.json"
+      },
+      {
+        "id": "ghost",
+        "enabled": false,
+        "path": "ghost.json"
+      },
+      {
+        "id": "finger",
+        "enabled": false,
+        "path": "finger.json"
+      },
+      {
+        "id": "mail",
+        "enabled": false,
+        "path": "mail.json"
       }
     ]
   },
@@ -59,7 +79,8 @@
       ],
       "js": [
         "watch.js",
-        "youtube.js"
+        "youtube.js",
+        "cinema.js"
       ],
       "run_at": "document_start"
     },
@@ -84,6 +105,54 @@
         "shield.js"
       ],
       "run_at": "document_start"
+    },
+    {
+      "matches": [
+        "https://*.netflix.com/*",
+        "https://*.primevideo.com/*",
+        "https://*.disneyplus.com/*",
+        "https://*.hotstar.com/*",
+        "https://*.jiostar.com/*",
+        "https://*.jiocinema.com/*",
+        "https://*.sonyliv.com/*",
+        "https://*.zee5.com/*",
+        "https://*.mxplayer.in/*",
+        "https://*.aha.video/*",
+        "https://*.sunnxt.com/*",
+        "https://*.erosnow.com/*",
+        "https://*.discoveryplus.com/*",
+        "https://*.hoichoi.tv/*",
+        "https://*.altbalaji.com/*",
+        "https://*.lionsgateplay.com/*",
+        "https://*.manoramamax.com/*",
+        "https://*.ottplay.com/*",
+        "https://*.hulu.com/*",
+        "https://*.peacocktv.com/*",
+        "https://*.paramountplus.com/*",
+        "https://*.max.com/*",
+        "https://*.hbomax.com/*",
+        "https://*.tubitv.com/*",
+        "https://*.pluto.tv/*",
+        "https://*.therokuchannel.roku.com/*",
+        "https://*.plex.tv/*",
+        "https://*.crunchyroll.com/*",
+        "https://*.twitch.tv/*",
+        "https://*.dailymotion.com/*",
+        "https://*.vimeo.com/*",
+        "https://*.itv.com/*",
+        "https://*.channel4.com/*",
+        "https://*.rakuten.tv/*",
+        "https://*.sling.com/*",
+        "https://*.fubo.tv/*",
+        "https://*.tv.apple.com/*",
+        "https://*.tv.youtube.com/*",
+        "https://*.play.google.com/*",
+        "https://*.watch.sling.com/*"
+      ],
+      "js": [
+        "stream.js"
+      ],
+      "run_at": "document_idle"
     }
   ],
   "minimum_chrome_version": "120",
@@ -95,5 +164,8 @@
   "content_security_policy": {
     "extension_pages": "script-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'; connect-src 'self' https://sponsor.ajay.app"
   },
-  "version_name": "4.1 beta"
+  "version_name": "5.0 beta",
+  "optional_permissions": [
+    "browsingData"
+  ]
 }
