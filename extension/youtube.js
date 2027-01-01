@@ -5,7 +5,7 @@
   (document.head||document.documentElement).append(style);
   if(prefs.passive)return;
   const guard=playbackGuard(prefs);
-  let saved, lastClick=-Infinity;
+  let saved;
   function restore(){
     if(!saved) return;
     const {video,muted}=saved;
@@ -19,12 +19,7 @@
     if(saved && (video!==saved.video || video.currentSrc!==saved.src)) restore();
     if(!guard(player,video)){restore();return false}
     if(!player)return;
-    const skip=[...player.querySelectorAll('.ytp-skip-ad-button,.ytp-ad-skip-button,.ytp-ad-skip-button-modern,.ytp-ad-skip-button-container button,.ytp-skip-ad-button__text')].find(el=>!el.disabled&&el.getClientRects().length&&getComputedStyle(el).visibility==='visible');
-    if(!document.hidden&&skip && !skip.disabled && skip.getClientRects().length && getComputedStyle(skip).visibility==='visible' && performance.now()-lastClick>1000){
-      lastClick=performance.now();
-      skip.click();chrome.runtime.sendMessage({type:"record",key:"skip",seconds:0}).catch(()=>{});
-      return;
-    }
+    if(trySkip(player,true))return;
     // Mute marked ads without shortening the time available to load content.
     // Never seek, force playback, hide the video, or block media segments.
     if(!video || saved || video.paused || video.readyState<2 ||
@@ -43,7 +38,10 @@
   const ads=new MutationObserver(schedule);
   function stop(){active=false;ads.disconnect();clearTimeout(timer);timer=null;restore()}
   function state(){
-    if(document.hidden||!observed?.classList.contains('ad-showing'))return stop();
+    if(document.hidden||!observed)return stop();
+    if(!observed.classList.contains('ad-showing')){
+      stop();trySkip(observed,true);return
+    }
     if(active)return schedule();
     active=true;
     ads.observe(observed,{subtree:true,childList:true,attributes:true,attributeFilter:['disabled','hidden','aria-disabled','class','style']});
@@ -62,7 +60,13 @@
   for(const type of ['playing','loadedmetadata'])document.addEventListener(type,e=>{
     if(e.target.matches?.('#movie_player video.html5-main-video'))attach()
   },true);
-  document.addEventListener('timeupdate',e=>{if(active&&e.target.matches?.('#movie_player video.html5-main-video'))schedule()},true);
+  let lastProbe=0;
+  document.addEventListener('timeupdate',e=>{
+   if(!e.target.matches?.('#movie_player video.html5-main-video')||document.hidden)return;
+   if(active)return schedule();
+   const now=performance.now();if(now-lastProbe<(prefs.eco?1500:750))return;
+   lastProbe=now;if(observed!==e.target.closest('#movie_player'))attach();else trySkip(observed,true)
+  },true);
   document.addEventListener('yt-navigate-start',stop);
   document.addEventListener('ql-safe',stop,true);
   document.addEventListener('loadstart',e=>{if(e.target===saved?.video)restore()},true);
